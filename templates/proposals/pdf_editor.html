@@ -1,0 +1,507 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Interactive PDF & Table Editor: {{ proposal.title }} | AI Proposal Engine{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ==========================================================================
+   Live Document Preview Hub & Responsive Page Navigator
+   ========================================================================== */
+.editor-right-pane {
+    position: relative;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.sticky-preview-wrapper {
+    position: sticky;
+    top: 20px;
+    max-width: 100%;
+}
+
+.preview-card {
+    background: #DDE3E8;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 4px 4px 10px #BEC5CB, -4px -4px 10px #FFFFFF;
+    overflow: hidden !important; /* Guarantees NO horizontal scroll on card */
+}
+
+.preview-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #E4E9ED;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 12px;
+    padding: 8px 14px;
+    margin-bottom: 16px;
+    box-shadow: inset 2px 2px 5px #BEC5CB, inset -2px -2px 5px #FFFFFF;
+}
+
+.page-indicator-badge {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #3b0a3a;
+    letter-spacing: 0.2px;
+}
+
+.preview-canvas-container {
+    position: relative;
+    background: #E5EAEF;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+    box-shadow: inset 3px 3px 8px #BEC5CB, inset -3px -3px 8px #FFFFFF;
+    min-height: 480px;
+    padding: 20px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden !important;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.preview-page-img {
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    max-height: min(65vh, 680px);
+    display: block;
+    object-fit: contain;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border-radius: 4px;
+    box-shadow: 0 10px 25px -5px rgba(28, 5, 25, 0.22), 0 4px 10px -3px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.preview-loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(229, 234, 239, 0.88);
+    backdrop-filter: blur(2px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #3b0a3a;
+    z-index: 10;
+    border-radius: 14px;
+}
+
+/* Page Navigator Container - Absolutely NO Horizontal Scrollbar */
+.preview-thumb-strip-wrapper {
+    margin-top: 16px;
+    overflow: hidden !important;
+    padding: 0;
+    max-width: 100%;
+}
+
+.preview-thumb-strip-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 0 4px;
+}
+
+.preview-thumb-strip-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #524E5C;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.page-count-pill {
+    background: #DDE3E8;
+    color: #3b0a3a;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    box-shadow: inset 1px 1px 2px #BEC5CB, inset -1px -1px 2px #FFFFFF;
+}
+
+/* Responsive Wrapped Grid of Page Buttons */
+.preview-thumb-strip-wrapper .pdf-thumbnails-strip {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+}
+
+/* Sleek, Compact Neumorphic Page Buttons */
+#editorThumbStrip .thumb-item {
+    flex: 0 0 auto !important;
+    min-width: 38px !important;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 8px !important;
+    border-radius: 8px !important;
+    background: #DDE3E8 !important;
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    box-shadow: 2px 2px 5px #BEC5CB, -2px -2px 5px #FFFFFF !important;
+    color: #524E5C !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    transition: all 0.15s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#editorThumbStrip .thumb-item:hover {
+    color: #3b0a3a !important;
+    border-color: #3b0a3a !important;
+    box-shadow: 3px 3px 7px #BEC5CB, -3px -3px 7px #FFFFFF !important;
+    transform: translateY(-1px) !important;
+}
+
+#editorThumbStrip .thumb-item.active {
+    background: #3b0a3a !important;
+    color: #FFFFFF !important;
+    border-color: #3b0a3a !important;
+    box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(59, 10, 58, 0.35) !important;
+    transform: none !important;
+}
+
+.preview-footer-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: #64748B;
+    margin-top: 14px;
+    line-height: 1.4;
+    padding: 0 4px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pdf-editor-workspace" id="pdfEditorWorkspace" data-proposal-id="{{ proposal.id }}" data-csrf-token="{{ csrf_token }}">
+
+    <!-- Top Action Ribbon -->
+    <div class="editor-top-ribbon">
+        <div class="editor-ribbon-left">
+            <a href="{% url 'proposal_detail' proposal.id %}" class="btn btn-secondary btn-sm" title="Back to Proposal Details">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M19 12H5"></path><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <span>Back to Proposal</span>
+            </a>
+            <div class="editor-title-group">
+                <h1 class="editor-doc-title">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <span>PDF & Table Editor:</span>
+                    <span class="editor-doc-name" id="docNameDisplay">{{ proposal.title }}</span>
+                </h1>
+                <div class="editor-status-chips">
+                    <span class="chip chip-success" id="saveStatusChip">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        <span>Saved</span>
+                    </span>
+                    <span class="chip chip-info">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                        <span>{{ total_tables }} Tables</span>
+                    </span>
+                    <span class="chip chip-purple">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>
+                        <span id="topTotalPages">{{ total_pages }} Pages</span>
+                    </span>
+                    {% if has_original %}
+                    <span class="chip chip-amber" title="The original uploaded PDF is safely preserved in storage and will not be overwritten">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        <span>Original Preserved</span>
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="editor-ribbon-right">
+            <!-- Upload PDF Action -->
+            <button type="button" class="btn btn-secondary" id="openUploadPdfModalBtn" title="Upload another existing PDF to edit">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <span>Upload PDF</span>
+            </button>
+
+            <!-- Save Changes Action -->
+            <button type="button" class="btn btn-primary shadow-glow" id="savePdfChangesBtn">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                <span>Save Changes</span>
+            </button>
+
+            <!-- Download PDF Action -->
+            <a href="{% url 'download_proposal_file' proposal.id 'pdf' %}" class="btn btn-download-accent" id="downloadUpdatedPdfBtn" target="_blank" title="Download the latest updated PDF">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Download Updated PDF</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Hidden File Input for PDF Upload -->
+    <input type="file" id="pdfFileInput" accept="application/pdf" style="display: none;">
+
+    <!-- Split Studio Layout -->
+    <div class="editor-split-grid">
+
+        <!-- ====================================================================
+             LEFT PANE: Interactive Content & Table Editor
+             ==================================================================== -->
+        <div class="editor-left-pane">
+
+            <!-- Section Quick Navigation Bar -->
+            <div class="editor-card section-jump-bar">
+                <div class="jump-bar-inner">
+                    <span class="jump-label">
+                        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                        <span>Jump to Section:</span>
+                    </span>
+                    <select id="sectionJumpSelect" class="form-control jump-select">
+                        {% for s in sections %}
+                        <option value="section_card_{{ forloop.counter0 }}">{{ forloop.counter }}. {{ s.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Document Metadata Controls Card (Page 1) -->
+            <div class="editor-card meta-edit-card" id="metaEditCard">
+                <div class="card-title-row">
+                    <h3 class="pane-title">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        <span>Document Identity & Core Metadata</span>
+                    </h3>
+                    <span class="badge badge-info">Page 1 • Document Properties</span>
+                </div>
+                <div class="meta-inputs-grid">
+                    <div class="form-group">
+                        <label class="form-label">Document Title / Proposal Name <span class="required">*</span></label>
+                        <input type="text" id="metaDocTitle" class="form-control" value="{{ proposal.title }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Client Name / Enterprise Entity</label>
+                        <input type="text" id="metaClientName" class="form-control" value="{{ proposal.client_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Proposing Vendor / Entity</label>
+                        <input type="text" id="metaVendorName" class="form-control" value="{{ proposal.vendor_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Formatting Style Template</label>
+                        <select id="metaProposalStyle" class="form-control">
+                            {% for fmt in proposal_formats %}
+                            <option value="{{ fmt.id }}" {% if proposal.proposal_style == fmt.id %}selected{% endif %}>
+                                {{ fmt.icon }} {{ fmt.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table of Contents Architecture Card (Page 2) -->
+            <div class="editor-card toc-edit-card" id="tocEditCard" style="display: none;">
+                <div class="card-title-row">
+                    <h3 class="pane-title">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                        <span>Document Architecture & Table of Contents</span>
+                    </h3>
+                    <span class="badge badge-purple">Page 2 Structure</span>
+                </div>
+                <p style="font-size: 0.85rem; color: #64748B; margin-top: 0; margin-bottom: 16px;">
+                    This table outlines the structural hierarchy and page layout of your compiled proposal. Click any section to jump directly to its page and editor.
+                </p>
+                <div class="toc-items-container" id="tocItemsContainer">
+                    <!-- Rendered dynamically by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Dynamic Sections & Tables Container -->
+            <div class="editor-sections-container" id="editorSectionsContainer">
+                <!-- Rendered dynamically by JavaScript from initial JSON data -->
+            </div>
+
+        </div>
+
+        <!-- ====================================================================
+             RIGHT PANE: Sticky Live PDF Preview Hub
+             ==================================================================== -->
+        <div class="editor-right-pane">
+            <div class="sticky-preview-wrapper">
+                <div class="editor-card preview-card">
+
+                    <!-- Preview Header Bar -->
+                    <div class="preview-header-bar">
+                        <div class="preview-header-left">
+                            <span class="preview-indicator-dot"></span>
+                            <h3 class="preview-title">Live Document Preview</h3>
+                        </div>
+                        <div class="preview-header-actions">
+                            <button type="button" class="btn btn-secondary btn-xs" id="reloadPreviewBtn" title="Re-render PDF Preview">
+                                <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                                <span>Refresh Preview</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Page Navigation Controls -->
+                    <div class="preview-nav-bar">
+                        <button type="button" class="btn btn-secondary btn-sm" id="prevPageBtn" title="Previous Page">
+                            ‹ Prev
+                        </button>
+                        <span class="page-indicator-badge" id="previewPageIndicator">
+                            Page 1 of {{ total_pages }}
+                        </span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="nextPageBtn" title="Next Page">
+                            Next ›
+                        </button>
+                    </div>
+
+                    <!-- Live PDF Page Display -->
+                    <div class="preview-canvas-container" id="previewCanvasContainer">
+                        <div class="preview-loading-overlay" id="previewLoadingOverlay" style="display: none;">
+                            <div class="spinner-dot"></div>
+                            <span>Rendering high-resolution vector page...</span>
+                        </div>
+                        <img id="pdfPageImage"
+                             src="{% url 'preview_pdf_page' proposal.id 1 %}?dpi=150"
+                             alt="Live PDF Preview Page"
+                             class="preview-page-img"
+                             data-proposal-id="{{ proposal.id }}"
+                             data-current-page="1"
+                             data-total-pages="{{ total_pages }}">
+                    </div>
+
+                    <!-- Page Navigator Buttons (Responsive Grid, No Scrollbar) -->
+                    <div class="preview-thumb-strip-wrapper">
+                        <div class="preview-thumb-strip-header">
+                            <span class="preview-thumb-strip-title">
+                                <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                <span>Quick Page Jump</span>
+                            </span>
+                            <span class="page-count-pill" id="previewPageCountPill">{{ total_pages }} Pages</span>
+                        </div>
+                        <div class="pdf-thumbnails-strip" id="editorThumbStrip">
+                            {% for p in page_numbers %}
+                            <div class="thumb-item {% if forloop.first %}active{% endif %}" data-page="{{ p }}" title="Page {{ p }}">
+                                <span>P{{ p }}</span>
+                            </div>
+                            {% empty %}
+                            {% for p in "x"|rjust:total_pages %}
+                            <div class="thumb-item {% if forloop.counter == 1 %}active{% endif %}" data-page="{{ forloop.counter }}" title="Page {{ forloop.counter }}">
+                                <span>P{{ forloop.counter }}</span>
+                            </div>
+                            {% endfor %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="preview-footer-note">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                        <span>Preview automatically re-renders with vector fidelity whenever you click <b>Save Changes</b>.</span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Upload PDF Modal -->
+<div class="editor-modal-backdrop" id="uploadPdfModal" style="display: none;">
+    <div class="editor-modal-card">
+        <div class="modal-header-row">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="pane-icon-badge blue"><svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></div>
+                <div>
+                    <h3 style="margin: 0; font-size: 1.2rem; font-weight: 800; color: #3b0a3a;">Upload Existing PDF to Edit</h3>
+                    <p style="margin: 3px 0 0 0; font-size: 0.85rem; color: #64748B;">Upload any previously generated PDF to edit its text, headings, and tables.</p>
+                </div>
+            </div>
+            <button type="button" class="btn-close-modal" id="closeUploadModalBtn">×</button>
+        </div>
+
+        <div class="dropzone-container" id="modalDropZone" style="padding: 28px 20px;">
+            <div class="dropzone-icon">
+                <svg class="svg-icon svg-icon-2xl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </div>
+            <div class="dropzone-title">Drag & drop your PDF document here</div>
+            <div class="dropzone-subtitle">or click to browse from your computer • Max 50MB</div>
+            <button type="button" class="btn btn-primary" id="modalSelectPdfBtn" style="margin-top: 10px; display: inline-flex; align-items: center; gap: 6px;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                Select PDF File
+            </button>
+            <div id="modalSelectedFileInfo" class="dropzone-file-info" style="display: none;"></div>
+        </div>
+
+        <div class="modal-footer-row">
+            <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-primary shadow-glow" id="modalStartUploadBtn" disabled>
+                Upload & Open in Editor
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Column Prompt Modal -->
+<div class="editor-modal-backdrop" id="addColumnModal" style="display: none;">
+    <div class="editor-modal-card" style="max-width: 480px;">
+        <div class="modal-header-row">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="pane-icon-badge purple"><svg class="svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></div>
+                <div>
+                    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #3b0a3a;">Add New Table Column</h3>
+                    <p style="margin: 2px 0 0 0; font-size: 0.82rem; color: #64748B;">Enter a custom column name to append to the table.</p>
+                </div>
+            </div>
+            <button type="button" class="btn-close-modal" id="closeAddColModalBtn">×</button>
+        </div>
+
+        <div style="padding: 16px 0;">
+            <label class="form-label">Column Header Name <span class="required">*</span></label>
+            <input type="text" id="newColumnNameInput" class="form-control" placeholder="e.g. Unit Cost, SLA Target, Risk Level, Notes" autofocus>
+            <div class="form-hint">The column will be added across all rows with proper width balancing.</div>
+        </div>
+
+        <div class="modal-footer-row">
+            <button type="button" class="btn btn-secondary" id="cancelAddColBtn">Cancel</button>
+            <button type="button" class="btn btn-primary shadow-glow" id="confirmAddColBtn">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Add Column</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Embedded Initial Data -->
+<script id="initialSectionsData" type="application/json">
+{{ sections_json|safe }}
+</script>
+<script id="initialPageMappingData" type="application/json">
+{{ page_mapping_json|safe }}
+</script>
+
+<!-- PDF Editor Studio Client Logic -->
+<script src="{% static 'js/pdf_editor.js' %}?v=1.3"></script>
+{% endblock %}

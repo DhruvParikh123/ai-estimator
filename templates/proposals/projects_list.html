@@ -1,0 +1,609 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Projects & Version Control | AI Proposal Engine{% endblock %}
+
+{% block content %}
+<div class="projects-list-page">
+
+    <!-- Hero Header & Control Center -->
+    <div class="history-header-card mb-4" style="background: #DDE3E8; box-shadow: 8px 8px 18px #bec5cb, -8px -8px 18px #fcffff; border-radius: 16px; padding: 24px 28px; border: 1px solid rgba(255,255,255,0.6);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+            <div class="history-header-left" style="max-width: 720px;">
+                <div class="studio-eyebrow" style="color: #3A0F34; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 14l2 2 4-4"></path></svg>
+                    <span>Enterprise Version Control & Traceability</span>
+                </div>
+                <h1 class="history-title" style="font-size: 1.75rem; font-weight: 800; color: #1E293B; margin: 0 0 6px 0; letter-spacing: -0.02em;">
+                    Project Directory & Version Control
+                </h1>
+                <p class="history-subtitle" style="font-size: 0.92rem; color: #475569; margin: 0; line-height: 1.5;">
+                    Manage client requirement revisions (V1, V2, V3+) across projects without duplicate proposals. Track version timelines, compare evolving requirements, and analyze architectural impact.
+                </p>
+            </div>
+            <div class="history-header-actions" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                <button type="button" class="btn btn-outline" style="background: #DDE3E8; box-shadow: 4px 4px 10px #bec5cb, -4px -4px 10px #fcffff; border: 1px solid rgba(255,255,255,0.7); color: #3A0F34; font-weight: 700;" onclick="openQuickUploadModal()">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span>Upload Revision</span>
+                </button>
+                <a href="{% url 'generator' %}" class="btn btn-primary shadow-glow" style="background: #3A0F34; color: #fff; font-weight: 700; padding: 0.65rem 1.25rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px;">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>New Project / Proposal</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 High-Value Neumorphic KPI Cards Grid -->
+    <div class="projects-kpi-grid">
+        
+        <!-- Card 1: Total Managed Projects -->
+        <div style="background: #DDE3E8; box-shadow: 6px 6px 14px #bec5cb, -6px -6px 14px #fcffff; border-radius: 14px; padding: 20px; border: 1px solid rgba(255,255,255,0.6); display: flex; align-items: center; gap: 1rem;">
+            <div style="width: 52px; height: 52px; border-radius: 12px; background: rgba(58, 15, 52, 0.1); color: #3A0F34; display: flex; align-items: center; justify-content: center; box-shadow: inset 2px 2px 5px rgba(58, 15, 52, 0.15), inset -2px -2px 5px rgba(255, 255, 255, 0.8); flex-shrink: 0;">
+                <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            </div>
+            <div>
+                <div style="font-size: 0.72rem; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em;">MANAGED PROJECTS</div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: #3A0F34; line-height: 1.1; margin: 2px 0;">{{ total_projects }}</div>
+                <div style="font-size: 0.78rem; color: #475569;">Enterprise client accounts</div>
+            </div>
+        </div>
+
+        <!-- Card 2: Document Versions Stored -->
+        <div style="background: #DDE3E8; box-shadow: 6px 6px 14px #bec5cb, -6px -6px 14px #fcffff; border-radius: 14px; padding: 20px; border: 1px solid rgba(255,255,255,0.6); display: flex; align-items: center; gap: 1rem;">
+            <div style="width: 52px; height: 52px; border-radius: 12px; background: rgba(39, 132, 91, 0.12); color: #27845B; display: flex; align-items: center; justify-content: center; box-shadow: inset 2px 2px 5px rgba(39, 132, 91, 0.15), inset -2px -2px 5px rgba(255, 255, 255, 0.8); flex-shrink: 0;">
+                <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </div>
+            <div>
+                <div style="font-size: 0.72rem; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em;">DOCUMENT VERSIONS</div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: #27845B; line-height: 1.1; margin: 2px 0;">{{ total_versions }}</div>
+                <div style="font-size: 0.78rem; color: #475569;">100% historical preservation</div>
+            </div>
+        </div>
+
+        <!-- Card 3: Active Reqs Governed -->
+        <div style="background: #DDE3E8; box-shadow: 6px 6px 14px #bec5cb, -6px -6px 14px #fcffff; border-radius: 14px; padding: 20px; border: 1px solid rgba(255,255,255,0.6); display: flex; align-items: center; gap: 1rem;">
+            <div style="width: 52px; height: 52px; border-radius: 12px; background: rgba(26, 86, 219, 0.12); color: #1A56DB; display: flex; align-items: center; justify-content: center; box-shadow: inset 2px 2px 5px rgba(26, 86, 219, 0.15), inset -2px -2px 5px rgba(255, 255, 255, 0.8); flex-shrink: 0;">
+                <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            </div>
+            <div>
+                <div style="font-size: 0.72rem; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em;">ACTIVE REQS GOVERNED</div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: #1A56DB; line-height: 1.1; margin: 2px 0;">{{ total_active_reqs }}</div>
+                <div style="font-size: 0.78rem; color: #475569;">Decomposed specifications</div>
+            </div>
+        </div>
+
+        <!-- Card 4: Comparisons Recorded -->
+        <div style="background: #DDE3E8; box-shadow: 6px 6px 14px #bec5cb, -6px -6px 14px #fcffff; border-radius: 14px; padding: 20px; border: 1px solid rgba(255,255,255,0.6); display: flex; align-items: center; gap: 1rem;">
+            <div style="width: 52px; height: 52px; border-radius: 12px; background: rgba(217, 154, 53, 0.14); color: #B45309; display: flex; align-items: center; justify-content: center; box-shadow: inset 2px 2px 5px rgba(217, 154, 53, 0.18), inset -2px -2px 5px rgba(255, 255, 255, 0.8); flex-shrink: 0;">
+                <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            </div>
+            <div>
+                <div style="font-size: 0.72rem; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em;">AI COMPARISONS RUN</div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: #B45309; line-height: 1.1; margin: 2px 0;">{{ total_comparisons }}</div>
+                <div style="font-size: 0.78rem; color: #475569;">Automated diff impact reports</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Filter, Search, and View Mode Toolbar -->
+    <div style="background: #DDE3E8; box-shadow: 6px 6px 14px #bec5cb, -6px -6px 14px #fcffff; border-radius: 14px; padding: 14px 18px; margin-bottom: 1.75rem; border: 1px solid rgba(255,255,255,0.6);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            
+            <!-- Left: Filter Tabs -->
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;" id="projectFilterTabs">
+                <button type="button" class="neu-tab-btn project-tab-btn active" onclick="filterProjects('all', this)">
+                    All Projects ({{ total_projects }})
+                </button>
+                <button type="button" class="neu-tab-btn project-tab-btn" onclick="filterProjects('multi', this)">
+                    Multi-Version (2+)
+                </button>
+                <button type="button" class="neu-tab-btn project-tab-btn" onclick="filterProjects('single', this)">
+                    Single Baseline (V1)
+                </button>
+            </div>
+
+            <!-- Right: Search Form & View Mode Switcher -->
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                
+                <!-- Client Filter Dropdown -->
+                {% if all_clients %}
+                <select id="clientFilterSelect" class="form-select form-select-sm" onchange="onClientFilterChange(this)">
+                    <option value="">All Clients ({{ all_clients|length }})</option>
+                    {% for c in all_clients %}
+                        <option value="{{ c }}" {% if client_filter == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+
+                <!-- Search Input -->
+                <div style="position: relative; width: 220px; max-width: 100%;">
+                    <input type="text" id="projectSearchInput" value="{{ search_query }}" placeholder="Search projects..." class="form-control" style="background: #DDE3E8; box-shadow: inset 2px 2px 5px #bec5cb, inset -2px -2px 5px #fcffff; border: 1px solid rgba(255,255,255,0.5); padding: 0.4rem 0.6rem 0.4rem 2.2rem; font-size: 0.85rem; border-radius: 8px;" onkeyup="onLiveProjectSearch(this.value)">
+                    <span style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #64748B;">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
+                </div>
+
+                <!-- View Switcher (Cards vs Table) -->
+                <div style="background: #DDE3E8; box-shadow: inset 2px 2px 5px #bec5cb, inset -2px -2px 5px #fcffff; padding: 3px; border-radius: 8px; display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;">
+                    <button type="button" id="btnViewGrid" class="btn btn-sm active" style="padding: 5px 9px; border-radius: 6px; background: #3A0F34; color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Grid View" onclick="switchViewMode('grid')">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    </button>
+                    <button type="button" id="btnViewTable" class="btn btn-sm" style="padding: 5px 9px; border-radius: 6px; background: transparent; color: #64748B; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Table View" onclick="switchViewMode('table')">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- VIEW 1: Rich Enterprise Project Cards Grid -->
+    <div id="projectsGridView" class="projects-grid-view">
+        {% for item in projects %}
+        <div class="project-card-item" data-versions="{{ item.versions_count }}" data-client="{{ item.project.client_name|lower }}" data-name="{{ item.project.name|lower }}">
+            
+            <!-- Top Card Header -->
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.75rem;">
+                    
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div class="project-folder-icon" style="width: 44px; height: 44px; border-radius: 12px; background: {% if item.has_multiple_versions %}rgba(39, 132, 91, 0.12){% else %}rgba(58, 15, 52, 0.1){% endif %}; color: {% if item.has_multiple_versions %}#27845B{% else %}#3A0F34{% endif %}; display: flex; align-items: center; justify-content: center; box-shadow: inset 2px 2px 4px rgba(0,0,0,0.1), inset -2px -2px 4px rgba(255,255,255,0.8); flex-shrink: 0;">
+                            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                        </div>
+                        <div>
+                            <a href="{% url 'project_detail' item.project.id %}" class="project-title-link">
+                                {{ item.project.name }}
+                            </a>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 2px;">
+                                <span style="font-size: 0.78rem; color: #64748B;">Client: <b style="color: #334155;">{{ item.project.client_name }}</b></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Version Badge -->
+                    {% if item.active_version %}
+                    <span class="badge project-badge-active" style="background: #DEF7EC; color: #03543F; font-weight: 800; padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid #BCF0DA; font-size: 0.82rem; white-space: nowrap;">
+                        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #03543F; margin-right: 5px;"></span>
+                        {{ item.active_version.version_label }} Active
+                    </span>
+                    {% endif %}
+
+                </div>
+
+                <!-- Description Snippet -->
+                <p style="font-size: 0.85rem; color: #475569; margin: 0 0 1rem 0; line-height: 1.45;">
+                    {{ item.project.description|default:"Enterprise Client Requirement Document Baseline & Version History."|truncatechars:120 }}
+                </p>
+
+                <!-- Interactive Version Breadcrumb Pipeline Bar -->
+                <div class="project-version-timeline-bar" style="background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 10px; padding: 10px 14px; margin-bottom: 1.15rem; box-shadow: inset 1px 1px 3px rgba(0,0,0,0.03);">
+                    <div style="font-size: 0.68rem; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+                        <span>DOCUMENT VERSION TIMELINE</span>
+                        <span style="color: #3A0F34; font-weight: 700;">{{ item.versions_count }} Version{{ item.versions_count|pluralize }} Stored</span>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+                        {% for v in item.versions_asc %}
+                            <div style="display: inline-flex; align-items: center; gap: 0.35rem;">
+                                <span class="badge project-timeline-pill" style="{% if v.is_current %}background: #27845B; color: #fff; font-weight: 800; box-shadow: 0 2px 4px rgba(39, 132, 91, 0.25);{% else %}background: #EDE8EC; color: #3A0F34; font-weight: 600; border: 1px solid #D8D1D7;{% endif %} padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.78rem;" title="{{ v.original_filename|default:'Document' }} — Uploaded {{ v.created_at|date:'M d, Y' }}">
+                                    {{ v.version_label }}
+                                </span>
+                                {% if not forloop.last %}
+                                    <span style="color: #94A3B8; font-size: 0.85rem; font-weight: bold;">→</span>
+                                {% endif %}
+                            </div>
+                        {% empty %}
+                            <span style="font-size: 0.8rem; color: #94A3B8;">No versions uploaded yet</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Metrics Strip -->
+                <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.15rem; font-size: 0.82rem; color: #64748B;">
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                        <svg class="svg-icon svg-icon-xs" style="color: #1A56DB;" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                        <b style="color: #1E293B;">{{ item.requirements_count }}</b> Requirements
+                    </span>
+                    <span>•</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                        <svg class="svg-icon svg-icon-xs" style="color: #27845B;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                        Updated {{ item.project.updated_at|date:"M d, Y" }}
+                    </span>
+                    {% if item.latest_comparison %}
+                    <span>•</span>
+                    <span class="badge" style="background: #EDE8EC; color: #3A0F34; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.4rem; border-radius: 4px;">
+                        Diff {{ item.latest_comparison.comparison_data.counts.scope_change_pct|default:"0" }}%
+                    </span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Card Bottom Action Bar -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #CBD5E1; padding-top: 1rem; margin-top: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+                <div style="display: flex; gap: 0.4rem; align-items: center;">
+                    <a href="{% url 'project_detail' item.project.id %}" class="btn btn-sm project-btn-action project-btn-timeline" title="View Version Timeline & Original Files">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                        <span>Timeline</span>
+                    </a>
+                    
+                    <button type="button" class="btn btn-sm project-btn-revise" title="Upload revised requirement document" onclick="openQuickUploadForProject({{ item.project.id }}, '{{ item.project.name|escapejs }}')">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>Revise</span>
+                    </button>
+                </div>
+
+                <div style="display: flex; gap: 0.4rem; align-items: center;">
+                    {% if item.has_multiple_versions %}
+                    <a href="{% url 'version_comparison' item.project.id %}" class="btn btn-sm project-btn-compare shadow-glow" title="Compare requirement changes">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                        <span>Compare Versions</span>
+                    </a>
+                    {% endif %}
+
+                    {% if item.project.active_proposal %}
+                    <a href="{% url 'proposal_detail' item.project.active_proposal.id %}" class="btn btn-sm project-btn-action project-btn-proposal" title="Open linked proposal">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                        <span>Proposal</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+        {% empty %}
+        <div style="grid-column: 1 / -1; background: #DDE3E8; box-shadow: 6px 6px 14px #bec5cb, -6px -6px 14px #fcffff; border-radius: 16px; padding: 3rem; text-align: center; border: 1px solid rgba(255,255,255,0.6);">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: #EDE8EC; color: #3A0F34; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+                <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            </div>
+            <h3 style="font-size: 1.25rem; font-weight: 800; color: #1E293B; margin-bottom: 0.5rem;">No Projects Found</h3>
+            <p style="color: #64748B; max-width: 460px; margin: 0 auto 1.5rem; font-size: 0.9rem;">
+                Upload a requirement document or create a proposal to begin managing version history and automated diff comparisons.
+            </p>
+            <a href="{% url 'generator' %}" class="btn btn-primary" style="background: #3A0F34; color: #fff; font-weight: 700; padding: 0.65rem 1.25rem; border-radius: 8px;">
+                <svg class="svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Create First Project</span>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- VIEW 2: Detailed Enterprise Data Table View (Toggled via Switcher) -->
+    <div id="projectsTableView" style="display: none; background: #DDE3E8; box-shadow: 8px 8px 18px #bec5cb, -8px -8px 18px #fcffff; border-radius: 16px; padding: 22px; border: 1px solid rgba(255,255,255,0.7); margin-bottom: 2rem;">
+        <div class="table-responsive">
+            <table class="saas-table align-middle" style="width: 100%;">
+                <thead>
+                    <tr style="background: #3A0F34; color: #fff;">
+                        <th style="min-width: 240px; color: #fff; border-top-left-radius: 8px; padding: 12px 14px;">Project & Client Name</th>
+                        <th style="min-width: 130px; color: #fff; padding: 12px 14px;">Active Baseline</th>
+                        <th style="min-width: 120px; color: #fff; padding: 12px 14px;">Versions</th>
+                        <th style="min-width: 140px; color: #fff; padding: 12px 14px;">Requirements</th>
+                        <th style="min-width: 150px; color: #fff; padding: 12px 14px;">Last Updated</th>
+                        <th style="min-width: 260px; text-align: right; color: #fff; border-top-right-radius: 8px; padding: 12px 14px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in projects %}
+                    <tr class="table-project-row" data-versions="{{ item.versions_count }}" data-client="{{ item.project.client_name|lower }}" data-name="{{ item.project.name|lower }}" style="background: rgba(255, 255, 255, 0.45); border-bottom: 1px solid rgba(203, 213, 225, 0.5);">
+                        <td style="padding: 12px 14px;">
+                            <div style="display: flex; align-items: center; gap: 0.65rem;">
+                                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(58, 15, 52, 0.08); display: flex; align-items: center; justify-content: center; color: #3A0F34; box-shadow: inset 1px 1px 3px rgba(0,0,0,0.1), inset -1px -1px 3px rgba(255,255,255,0.8); flex-shrink: 0;">
+                                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                                </div>
+                                <div>
+                                    <a href="{% url 'project_detail' item.project.id %}" style="font-weight: 800; color: #1E293B; text-decoration: none; font-size: 0.95rem; display: block; line-height: 1.3;">
+                                        {{ item.project.name }}
+                                    </a>
+                                    <div style="font-size: 0.8rem; color: #64748B;">Client: <b style="color: #334155;">{{ item.project.client_name }}</b></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 12px 14px;">
+                            {% if item.active_version %}
+                                <span class="badge" style="background: #DEF7EC; color: #03543F; font-weight: 800; padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid #BCF0DA;">
+                                    <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #03543F; margin-right: 4px;"></span>
+                                    {{ item.active_version.version_label }} Active
+                                </span>
+                            {% else %}
+                                <span class="badge" style="background: #DDE3E8; box-shadow: inset 1px 1px 3px #bec5cb; color: #64748B; font-weight: 700; border: 1px solid rgba(255,255,255,0.7);">No versions</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px 14px;">
+                            <span class="badge" style="background: #EDE8EC; color: #3A0F34; font-weight: 800; padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid #D8D1D7;">
+                                {{ item.versions_count }} Version{{ item.versions_count|pluralize }}
+                            </span>
+                        </td>
+                        <td style="padding: 12px 14px;">
+                            <span style="font-weight: 800; color: #1E293B; font-size: 0.95rem;">{{ item.requirements_count }}</span>
+                            <span style="font-size: 0.8rem; color: #64748B;">reqs</span>
+                        </td>
+                        <td style="padding: 12px 14px;">
+                            <div style="font-size: 0.85rem; color: #1E293B; font-weight: 600;">{{ item.project.updated_at|date:"M d, Y" }}</div>
+                            <div style="font-size: 0.75rem; color: #94A3B8;">{{ item.project.updated_at|time:"H:i" }}</div>
+                        </td>
+                        <td style="text-align: right; padding: 12px 14px;">
+                            <div style="display: inline-flex; gap: 0.4rem; justify-content: flex-end; align-items: center; flex-wrap: wrap;">
+                                <a href="{% url 'project_detail' item.project.id %}" class="btn btn-sm project-btn-action project-btn-timeline" style="padding: 0.3rem 0.65rem; font-size: 0.8rem;" title="View Timeline">
+                                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                                    <span>Timeline</span>
+                                </a>
+                                
+                                <button type="button" class="btn btn-sm project-btn-revise" style="padding: 0.3rem 0.65rem; font-size: 0.8rem;" title="Upload Revision" onclick="openQuickUploadForProject({{ item.project.id }}, '{{ item.project.name|escapejs }}')">
+                                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    <span>Revise</span>
+                                </button>
+
+                                {% if item.has_multiple_versions %}
+                                <a href="{% url 'version_comparison' item.project.id %}" class="btn btn-sm project-btn-compare shadow-glow" style="padding: 0.3rem 0.75rem; font-size: 0.8rem;" title="Compare Versions">
+                                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                                    <span>Compare</span>
+                                </a>
+                                {% endif %}
+
+                                {% if item.project.active_proposal %}
+                                <a href="{% url 'proposal_detail' item.project.active_proposal.id %}" class="btn btn-sm project-btn-action project-btn-proposal" style="padding: 0.3rem 0.65rem; font-size: 0.8rem;" title="Open linked proposal">
+                                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                                    <span>Proposal</span>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 2.5rem; color: #64748B;">
+                            No projects found matching the criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Quick Upload Revision Modal -->
+<div class="modal-backdrop-custom" id="quickUploadModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 1050; align-items: center; justify-content: center; padding: 1.5rem;">
+    <div class="modal-dialog-custom" style="background: #DDE3E8; box-shadow: 10px 10px 25px #bec5cb, -10px -10px 25px #fcffff; border: 1px solid rgba(255,255,255,0.7); width: 100%; max-width: 600px; border-radius: 16px; overflow: visible; box-sizing: border-box;">
+        
+        <div style="padding: 1.25rem 1.5rem; background: #3A0F34; color: #fff; display: flex; justify-content: space-between; align-items: center; border-radius: 16px 16px 0 0;">
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">Upload Revised Client Document</h3>
+            </div>
+            <button type="button" onclick="closeQuickUploadModal()" style="border: none; background: transparent; color: #fff; cursor: pointer; padding: 4px;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+
+        <form id="quickUploadForm" method="POST" action="" enctype="multipart/form-data" style="padding: 1.5rem; width: 100%; max-width: 100%; box-sizing: border-box;">
+            {% csrf_token %}
+
+            <!-- Project Selection -->
+            <div class="form-group mb-3" style="width: 100%; max-width: 100%; box-sizing: border-box;">
+                <label style="font-size: 0.85rem; font-weight: 800; color: #1E293B; display: block; margin-bottom: 0.4rem;">
+                    Target Project <span class="required" style="color: #DC2626;">*</span>
+                </label>
+                <select id="quickUploadProjectSelect" class="form-select" required onchange="updateQuickUploadAction(this.value)" style="width: 100%; max-width: 100%; box-sizing: border-box; text-overflow: ellipsis; overflow: hidden;">
+                    <option value="">-- Select Project to Version --</option>
+                    {% for p in raw_projects %}
+                        <option value="{{ p.id }}" data-nextv="V{{ p.versions.count|add:1 }}">
+                            {{ p.name }} (Client: {{ p.client_name }}) — Creates V{{ p.versions.count|add:1 }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- File Upload Dropzone -->
+            <div class="form-group mb-3">
+                <label style="font-size: 0.85rem; font-weight: 800; color: #1E293B; display: block; margin-bottom: 0.4rem;">
+                    Updated Client Document (PDF, DOCX, TXT)
+                </label>
+                <div class="dropzone-container" id="quickUploadDropzone" style="padding: 24px 16px;">
+                    <div class="dropzone-icon">
+                        <svg class="svg-icon svg-icon-xl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    </div>
+                    <div class="dropzone-title">Drag & drop updated client document here</div>
+                    <div class="dropzone-subtitle">Supported formats: PDF, Word (DOCX), Text (TXT), Markdown (MD) • Max 50MB</div>
+                    <input type="file" id="quickUploadFile" name="requirements_file" accept=".pdf,.docx,.doc,.txt,.md" style="display: none;">
+                    <div class="dropzone-file-info" id="quickUploadFileInfo">
+                        <span><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg> Document Ready: <span id="quickUploadFileName" class="dropzone-file-name"></span></span>
+                        <span style="font-size: 0.8rem; text-decoration: underline; cursor: pointer; color: #D9535D;">Click to replace</span>
+                    </div>
+                </div>
+                <div style="font-size: 0.775rem; color: #64748B; margin-top: 0.35rem;">
+                    Original document will be archived permanently. Zero overwrites.
+                </div>
+            </div>
+
+            <!-- Or Text Requirements Area -->
+            <div class="form-group mb-3">
+                <label style="font-size: 0.85rem; font-weight: 800; color: #1E293B; display: block; margin-bottom: 0.4rem;">
+                    Or Paste Revised Requirements Text
+                </label>
+                <textarea name="requirements_text" rows="4" class="form-control" placeholder="Paste updated client specifications or bullet points here..." style="background: #DDE3E8; box-shadow: inset 2px 2px 5px #bec5cb, inset -2px -2px 5px #fcffff; border: 1px solid rgba(255,255,255,0.6); border-radius: 8px; font-size: 0.85rem;"></textarea>
+            </div>
+
+            <!-- Change Summary -->
+            <div class="form-group mb-4">
+                <label style="font-size: 0.85rem; font-weight: 800; color: #1E293B; display: block; margin-bottom: 0.4rem;">
+                    Revision Description / Change Notes
+                </label>
+                <input type="text" name="change_summary" class="form-control" placeholder="e.g. Scope expansion: added iOS support, payment gateway, removed email alerts" style="background: #DDE3E8; box-shadow: inset 2px 2px 5px #bec5cb, inset -2px -2px 5px #fcffff; border: 1px solid rgba(255,255,255,0.6); padding: 0.6rem; border-radius: 8px; font-size: 0.85rem;">
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px dashed #CBD5E1; padding-top: 1.25rem;">
+                <button type="button" class="btn btn-sm" style="background: #DDE3E8; box-shadow: 2px 2px 5px #bec5cb, -2px -2px 5px #fcffff; border: 1px solid rgba(255,255,255,0.7); font-weight: 700; color: #64748B; border-radius: 8px; padding: 0.45rem 1rem;" onclick="closeQuickUploadModal()">Cancel</button>
+                <button type="submit" id="btnQuickUploadSubmit" class="btn btn-sm btn-primary shadow-glow" style="background: #3A0F34; color: #fff; font-weight: 700; border-radius: 8px; padding: 0.45rem 1.25rem;">
+                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                    <span>Analyze & Create Next Version</span>
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+// Filter by Tab (All, Multi-Version, Single)
+function filterProjects(mode, btn) {
+    const tabs = document.querySelectorAll('#projectFilterTabs .project-tab-btn');
+    tabs.forEach(b => {
+        b.classList.remove('active');
+        b.removeAttribute('style');
+    });
+    btn.classList.add('active');
+
+    const cards = document.querySelectorAll('.project-card-item');
+    const tableRows = document.querySelectorAll('.table-project-row');
+
+    function matches(vCount) {
+        if (mode === 'all') return true;
+        if (mode === 'multi') return parseInt(vCount) >= 2;
+        if (mode === 'single') return parseInt(vCount) <= 1;
+        return true;
+    }
+
+    cards.forEach(c => {
+        const vCount = c.getAttribute('data-versions');
+        c.style.display = matches(vCount) ? 'flex' : 'none';
+    });
+
+    tableRows.forEach(r => {
+        const vCount = r.getAttribute('data-versions');
+        r.style.display = matches(vCount) ? '' : 'none';
+    });
+}
+
+// Live Search Filter
+function onLiveProjectSearch(val) {
+    const q = val.toLowerCase().trim();
+    const cards = document.querySelectorAll('.project-card-item');
+    const rows = document.querySelectorAll('.table-project-row');
+
+    cards.forEach(c => {
+        const name = c.getAttribute('data-name') || '';
+        const client = c.getAttribute('data-client') || '';
+        if (name.includes(q) || client.includes(q)) {
+            c.style.display = 'flex';
+        } else {
+            c.style.display = 'none';
+        }
+    });
+
+    rows.forEach(r => {
+        const name = r.getAttribute('data-name') || '';
+        const client = r.getAttribute('data-client') || '';
+        if (name.includes(q) || client.includes(q)) {
+            r.style.display = '';
+        } else {
+            r.style.display = 'none';
+        }
+    });
+}
+
+// Client Filter Dropdown
+function onClientFilterChange(sel) {
+    const val = sel.value.toLowerCase().trim();
+    const cards = document.querySelectorAll('.project-card-item');
+    const rows = document.querySelectorAll('.table-project-row');
+
+    cards.forEach(c => {
+        const client = c.getAttribute('data-client') || '';
+        if (!val || client.includes(val)) {
+            c.style.display = 'flex';
+        } else {
+            c.style.display = 'none';
+        }
+    });
+
+    rows.forEach(r => {
+        const client = r.getAttribute('data-client') || '';
+        if (!val || client.includes(val)) {
+            r.style.display = '';
+        } else {
+            r.style.display = 'none';
+        }
+    });
+}
+
+// View Mode Switcher (Grid vs Table)
+function switchViewMode(mode) {
+    const grid = document.getElementById('projectsGridView');
+    const table = document.getElementById('projectsTableView');
+    const btnGrid = document.getElementById('btnViewGrid');
+    const btnTable = document.getElementById('btnViewTable');
+
+    if (mode === 'grid') {
+        grid.style.display = 'grid';
+        table.style.display = 'none';
+        btnGrid.style.background = '#3A0F34';
+        btnGrid.style.color = '#fff';
+        btnTable.style.background = 'transparent';
+        btnTable.style.color = '#64748B';
+    } else {
+        grid.style.display = 'none';
+        table.style.display = 'block';
+        btnTable.style.background = '#3A0F34';
+        btnTable.style.color = '#fff';
+        btnGrid.style.background = 'transparent';
+        btnGrid.style.color = '#64748B';
+    }
+}
+
+// Modal Controls
+function openQuickUploadModal() {
+    const modal = document.getElementById('quickUploadModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        if (typeof window.initCustomSelects === 'function') window.initCustomSelects();
+        if (typeof window.initDropzones === 'function') window.initDropzones();
+    }
+}
+
+function openQuickUploadForProject(projectId, projectName) {
+    const sel = document.getElementById('quickUploadProjectSelect');
+    if (sel) {
+        sel.value = projectId;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        updateQuickUploadAction(projectId);
+    }
+    openQuickUploadModal();
+}
+
+function closeQuickUploadModal() {
+    const modal = document.getElementById('quickUploadModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function updateQuickUploadAction(projectId) {
+    const form = document.getElementById('quickUploadForm');
+    if (form && projectId) {
+        form.action = `/projects/${projectId}/upload-version/`;
+    }
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeQuickUploadModal();
+});
+
+document.getElementById('quickUploadForm')?.addEventListener('submit', function(e) {
+    const sel = document.getElementById('quickUploadProjectSelect');
+    if (!sel || !sel.value) {
+        e.preventDefault();
+        alert('Please select a target project.');
+        return false;
+    }
+    const btn = document.getElementById('btnQuickUploadSubmit');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Parsing & Comparing...';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Account - AI Proposal Generation Engine{% endblock %}
+
+{% block content %}
+<div style="min-height: 72vh; display: flex; align-items: center; justify-content: center; padding: 20px 0;">
+    <div class="glass-panel auth-card-panel">
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 24px;">
+            <div style="width: 54px; height: 54px; background: #DDE3E8; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: var(--neu-raised-sm); margin-bottom: 14px; color: var(--brand-aubergine); border: 1px solid rgba(255, 255, 255, 0.8);">
+                <svg class="svg-icon svg-icon-xl" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+            </div>
+            <h2 style="font-size: 24px; font-weight: 700; color: var(--brand-aubergine); margin-bottom: 6px;">Create Enterprise Account</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Set up your profile to generate and manage proposals
+            </p>
+        </div>
+
+        {% if messages %}
+            <div class="auth-messages-wrapper">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+                        <div class="alert-content">
+                            <span class="alert-icon">
+                                {% if 'error' in message.tags or 'danger' in message.tags %}
+                                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                {% elif 'success' in message.tags %}
+                                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                                {% else %}
+                                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                {% endif %}
+                            </span>
+                            <span class="alert-text">{{ message }}</span>
+                        </div>
+                        <button type="button" class="alert-close-btn" onclick="this.closest('.alert').remove();" aria-label="Dismiss">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div id="clientErrorBox" class="alert alert-danger" style="display: none; margin-bottom: 16px;">
+            <div class="alert-content">
+                <span class="alert-icon">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                </span>
+                <span class="alert-text" id="clientErrorText"></span>
+            </div>
+            <button type="button" class="alert-close-btn" onclick="document.getElementById('clientErrorBox').style.display='none';">&times;</button>
+        </div>
+
+        <form method="POST" action="{% url 'register' %}" id="registerForm">
+            {% csrf_token %}
+
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label">Username <span class="required">*</span></label>
+                <input type="text" name="username" id="registerUsername" class="form-control" value="{{ entered_username|default:'' }}" placeholder="Choose a username (min 3 chars)" required autofocus autocomplete="username">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label">Work Email <span class="required">*</span></label>
+                <input type="email" name="email" id="registerEmail" class="form-control" value="{{ entered_email|default:'' }}" placeholder="you@company.com" required autocomplete="email">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label">Password <span class="required">*</span></label>
+                <input type="password" name="password" id="registerPassword" class="form-control" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label class="form-label">Confirm Password <span class="required">*</span></label>
+                <input type="password" name="password_confirm" id="registerPasswordConfirm" class="form-control" placeholder="Re-enter your password" minlength="6" required autocomplete="new-password">
+            </div>
+
+            <button type="submit" id="registerSubmitBtn" class="btn btn-primary btn-block btn-lg" style="margin-bottom: 20px;">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+                <span id="registerSubmitText">Create Account</span>
+            </button>
+        </form>
+
+        <!-- Footer Links -->
+        <div style="border-top: 1px solid var(--border-silver); padding-top: 20px; text-align: center; font-size: 0.88rem; color: var(--text-secondary);">
+            Already have an enterprise account? 
+            <a href="{% url 'login' %}" style="font-weight: 700; color: var(--brand-aubergine); margin-left: 4px;">
+                Sign In →
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('registerForm');
+    const submitBtn = document.getElementById('registerSubmitBtn');
+    const submitText = document.getElementById('registerSubmitText');
+    const pwdInput = document.getElementById('registerPassword');
+    const confirmInput = document.getElementById('registerPasswordConfirm');
+    const errorBox = document.getElementById('clientErrorBox');
+    const errorText = document.getElementById('clientErrorText');
+
+    if (form && submitBtn) {
+        form.addEventListener('submit', function(e) {
+            const pwd = pwdInput ? pwdInput.value : '';
+            const confirm = confirmInput ? confirmInput.value : '';
+
+            if (pwd.length < 6) {
+                e.preventDefault();
+                if (errorBox && errorText) {
+                    errorText.textContent = 'Password must be at least 6 characters long.';
+                    errorBox.style.display = 'flex';
+                }
+                pwdInput.focus();
+                return false;
+            }
+
+            if (pwd !== confirm) {
+                e.preventDefault();
+                if (errorBox && errorText) {
+                    errorText.textContent = 'Passwords do not match. Please verify your confirmation password.';
+                    errorBox.style.display = 'flex';
+                }
+                confirmInput.focus();
+                return false;
+            }
+
+            // Disable button and prevent duplicate submission
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.75';
+            submitBtn.style.pointerEvents = 'none';
+            if (submitText) submitText.textContent = 'Creating Account...';
+        });
+    }
+});
+</script>
+{% endblock %}

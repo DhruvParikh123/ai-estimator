@@ -1,0 +1,1145 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Create Proposal Studio | AI Proposal Engine SaaS{% endblock %}
+
+{% block content %}
+<!-- ==========================================================================
+     AI Proposal Studio & Wizard Creation View
+     ========================================================================== -->
+<div class="generator-studio-container">
+
+    <!-- Studio Header Banner -->
+    <div class="studio-header-card">
+        <div class="studio-header-content">
+            <div class="studio-eyebrow">
+                <span class="pulse-dot"></span>
+                <span>Deterministic PERT Synthesis Studio</span>
+            </div>
+            <h1 class="studio-heading"><svg class="svg-icon svg-icon-lg" style="margin-right: 8px;" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>AI Proposal Studio & Creation Wizard</h1>
+            <p class="studio-description">
+                Transform RFP specifications into publication-ready corporate proposals with three-point PERT estimations, compliance inspection, and 6 publication formatting templates.
+            </p>
+        </div>
+        <div class="studio-header-actions">
+            <button type="button" class="btn btn-secondary" id="saveDraftHeaderBtn" onclick="handleSaveDraft();">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Save Draft</span>
+            </button>
+            <a href="{% url 'proposal_history' %}" class="btn btn-secondary">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span>Proposal Library</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         6-Step Horizontal Progress Stepper Bar
+         ========================================================================== -->
+    <div class="stepper-card-wrapper">
+        <!-- Live Tracker Bar -->
+        <div class="stepper-top-status">
+            <div class="stepper-status-left">
+                <span class="stepper-badge" id="wizardStepNumberBadge">Step 1 of 6</span>
+                <span class="stepper-step-title-live" id="wizardStepTitleLive">Client Details & Commercial Entities</span>
+            </div>
+            <div class="stepper-status-right">
+                <span class="stepper-pct-text" id="wizardProgressPct">16% Completed</span>
+            </div>
+        </div>
+
+        <!-- Progress Fill Track -->
+        <div class="stepper-track-bar">
+            <div class="stepper-track-fill" id="wizardProgressBarFill" style="width: 16%;"></div>
+        </div>
+
+        <!-- 6 Step Connected Interactive Nodes -->
+        <div class="stepper-nodes-row">
+            <!-- Node 1: Client Details -->
+            <button type="button" class="stepper-node-btn active" data-step="0" id="stepNode0">
+                <div class="node-icon-circle">
+                    <span class="node-num">1</span>
+                </div>
+                <div class="node-text-block">
+                    <span class="node-label">Step 01</span>
+                    <span class="node-title">Client Details</span>
+                </div>
+            </button>
+
+            <!-- Node 2: Project Requirements -->
+            <button type="button" class="stepper-node-btn" data-step="1" id="stepNode1">
+                <div class="node-icon-circle">
+                    <span class="node-num">2</span>
+                </div>
+                <div class="node-text-block">
+                    <span class="node-label">Step 02</span>
+                    <span class="node-title">Project Scope</span>
+                </div>
+            </button>
+
+            <!-- Node 3: Document Layout & Brand Assets -->
+            <button type="button" class="stepper-node-btn" data-step="2" id="stepNode2">
+                <div class="node-icon-circle">
+                    <span class="node-num">3</span>
+                </div>
+                <div class="node-text-block">
+                    <span class="node-label">Step 03</span>
+                    <span class="node-title">Document Layout</span>
+                </div>
+            </button>
+
+            <!-- Node 4: Timeline & Budget -->
+            <button type="button" class="stepper-node-btn" data-step="3" id="stepNode3">
+                <div class="node-icon-circle">
+                    <span class="node-num">4</span>
+                </div>
+                <div class="node-text-block">
+                    <span class="node-label">Step 04</span>
+                    <span class="node-title">Timeline & Budget</span>
+                </div>
+            </button>
+
+            <!-- Node 5: Template Selection -->
+            <button type="button" class="stepper-node-btn" data-step="4" id="stepNode4">
+                <div class="node-icon-circle">
+                    <span class="node-num">5</span>
+                </div>
+                <div class="node-text-block">
+                    <span class="node-label">Step 05</span>
+                    <span class="node-title">Template Style</span>
+                </div>
+            </button>
+
+            <!-- Node 6: Preview & Finalize -->
+            <button type="button" class="stepper-node-btn" data-step="5" id="stepNode5">
+                <div class="node-icon-circle">
+                    <span class="node-num">6</span>
+                </div>
+                <div class="node-text-block">
+                    <span class="node-label">Step 06</span>
+                    <span class="node-title">Preview & Finalize</span>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         Main Proposal Wizard Form
+         ========================================================================== -->
+    <form id="proposalGeneratorForm" action="{% url 'api_generate_proposal' %}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- STEP 1: CLIENT DETAILS -->
+        <div class="wizard-pane active" id="paneStep1">
+            <div class="dashboard-card">
+                <div class="pane-header-row">
+                    <div class="pane-header-title">
+                        <div class="pane-icon-badge blue"><svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="9" y1="22" x2="9" y2="12"></line><line x1="15" y1="22" x2="15" y2="12"></line><line x1="9" y1="6" x2="9" y2="6.01"></line><line x1="15" y1="6" x2="15" y2="6.01"></line><line x1="9" y1="10" x2="9" y2="10.01"></line><line x1="15" y1="10" x2="15" y2="10.01"></line></svg></div>
+                        <div>
+                            <h2>Step 1: Client Details & Commercial Entities</h2>
+                            <p>Specify the client organization, proposing enterprise, target jurisdictions, and legal tax parameters.</p>
+                        </div>
+                    </div>
+                    <span class="badge badge-info">Step 1 of 6</span>
+                </div>
+
+                <div class="pane-body-grid">
+                    <!-- Client & Proposing Vendor -->
+                    <div class="form-section-card">
+                        <h4 class="form-section-title"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Participating Organizations</h4>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Client Organization Name <span class="required">*</span></label>
+                            <input type="text" class="form-control" name="client_name" id="fieldClientName" placeholder="e.g. Acme Corporation or TransContinental Logistics" required autofocus>
+                            <div class="form-hint">Enterprise receiving this proposal (or leave blank to auto-infer from RFP)</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Proposing Vendor / Entity</label>
+                            <input type="text" class="form-control" name="vendor_name" id="fieldVendorName" placeholder="Leave blank to use [Our Company] or specify vendor">
+                            <div class="form-hint">Your consultancy, agency, or software firm</div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Proposal Validity Period</label>
+                            <input type="text" class="form-control" name="valid_for" value="30 Days" placeholder="e.g. 30 Days or 60 Calendar Days">
+                            <div class="form-hint">Contract validity commitment duration</div>
+                        </div>
+                    </div>
+
+                    <!-- Commercial & Legal Context -->
+                    <div class="form-section-card">
+                        <h4 class="form-section-title"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"></path><path d="M2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h18"></path></svg>Commercial Markets & Legal Terms</h4>
+
+                        <div class="form-group">
+                            <label class="form-label">Target Commercial Markets</label>
+                            <input type="text" class="form-control" name="target_markets" placeholder="e.g. US, UK, EU (leave blank to auto-detect)">
+                            <div class="form-hint">Regional target markets for deployment and regulatory compliance</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Tax / VAT Treatment</label>
+                            <input type="text" class="form-control" name="tax_treatment" placeholder="e.g. Standard VAT 20% or State Sales Tax">
+                            <div class="form-hint">Regional tax treatments applied to final proposal summary</div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Governing Court Jurisdiction</label>
+                            <input type="text" class="form-control" name="governing_jurisdiction" placeholder="e.g. England & Wales or Delaware, USA">
+                            <div class="form-hint">Legal venue for dispute resolution and contractual terms</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wizard Step Footer -->
+                <div class="wizard-nav-footer">
+                    <div></div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-secondary btn-save-draft" onclick="handleSaveDraft();">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Save Draft</span>
+                        </button>
+                        <button type="button" class="btn btn-primary btn-wizard-next" data-step-target="1">
+                            <span>Continue to Step 2: Project Requirements →</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: PROJECT REQUIREMENTS & PROJECT IDENTITY -->
+        <div class="wizard-pane" id="paneStep2">
+            <div class="dashboard-card">
+                <div class="pane-header-row">
+                    <div class="pane-header-title">
+                        <div class="pane-icon-badge purple"><svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></div>
+                        <div>
+                            <h2>Step 2: Project Requirements & Project Identity</h2>
+                            <p>Define the proposal title, upload the client requirements document (RFP/Tender), or paste technical specifications.</p>
+                        </div>
+                    </div>
+                    <span class="badge badge-info">Step 2 of 6</span>
+                </div>
+
+                <!-- Project Identity & Version Control Card -->
+                <div class="form-section-card" style="margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                        <h4 class="form-section-title" style="margin-bottom: 0;">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                            Project Identity & Version Control
+                        </h4>
+                        {% if projects %}
+                        <div class="pill-group">
+                            <div class="pill-item">
+                                <input type="radio" id="projTypeNew" name="project_mode" value="new" checked onchange="handleProjectModeChange('new')">
+                                <label for="projTypeNew">
+                                    <span>New Project (V1)</span>
+                                </label>
+                            </div>
+                            <div class="pill-item">
+                                <input type="radio" id="projTypeExisting" name="project_mode" value="existing" onchange="handleProjectModeChange('existing')">
+                                <label for="projTypeExisting">
+                                    <span>Add as Revised Version to Existing Project</span>
+                                </label>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if projects %}
+                    <div id="existingProjectSelectBox" style="display: none; background: #DDE3E8; box-shadow: inset 2px 2px 5px #bec5cb, inset -2px -2px 5px #fcffff; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; box-sizing: border-box; width: 100%;">
+                        <label class="form-label" style="font-weight: 800; color: #1E293B; margin-bottom: 8px; display: block;">Select Existing Project to Version:</label>
+                        <select name="existing_project_id" id="fieldExistingProjectId" class="form-control" style="font-weight: 600; width: 100%; max-width: 100%; box-sizing: border-box; text-overflow: ellipsis; overflow: hidden;" onchange="onSelectExistingProject(this)">
+                            <option value="">-- Choose an Existing Project --</option>
+                            {% for p in projects %}
+                                <option value="{{ p.id }}" data-name="{{ p.name }}" data-client="{{ p.client_name }}" data-vendor="{{ p.vendor_name }}" data-nextv="V{{ p.versions.count|add:1 }}">
+                                    {{ p.name }} (Client: {{ p.client_name }}) — Will create V{{ p.versions.count|add:1 }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div id="versionNoticeBadge" style="margin-top: 8px; font-size: 0.85rem; color: #27845B; font-weight: 700; display: none;"></div>
+                    </div>
+                    {% endif %}
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Project Name / Proposal Title <span class="required">* (Required)</span></label>
+                        <input type="text" class="form-control" name="project_name" id="fieldProjectName" style="font-size: 1.05rem; font-weight: 700; padding: 12px 16px;" placeholder="e.g. Global Smart Supply Chain & IoT Logistics Platform" required>
+                        <div class="form-hint">This title connects all document versions (V1, V2, V3+) and appears across the Cover Page, Executive Summary, and Downloads.</div>
+                    </div>
+                </div>
+
+                <!-- Requirements Ingestion Section -->
+                <div class="form-section-card">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                        <div>
+                            <h4 class="form-section-title" style="margin-bottom: 2px;">
+                                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                                Client Requirements Document or Scope Specifications <span class="required">*</span>
+                            </h4>
+                            <div class="form-hint">Choose a preloaded document, upload an RFP tender file, or paste technical scope directly</div>
+                        </div>
+                        
+                        <div class="pill-group">
+                            <div class="pill-item">
+                                <input type="radio" id="inputMethodPreset" name="input_method" value="preset" checked>
+                                <label for="inputMethodPreset">
+                                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                                    <span>Select Document</span>
+                                </label>
+                            </div>
+                            <div class="pill-item">
+                                <input type="radio" id="inputMethodFile" name="input_method" value="file">
+                                <label for="inputMethodFile">
+                                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                    <span>Upload File</span>
+                                </label>
+                            </div>
+                            <div class="pill-item">
+                                <input type="radio" id="inputMethodText" name="input_method" value="text">
+                                <label for="inputMethodText">
+                                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                    <span>Paste Text</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 1: Document Selection Dropdown -->
+                    <div id="selectDocumentPanel">
+                        <div class="doc-selection-well">
+                            <label class="form-label" for="presetDocumentSelect" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span style="font-weight: 700;">Select Document from Verified Repository:</span>
+                                <span class="badge badge-info" style="font-size: 0.75rem;">5 Verified Documents Available</span>
+                            </label>
+                            <select class="form-control" id="presetDocumentSelect">
+                                <option value="" disabled selected>-- Select a document to load specifications --</option>
+                                <option value="transcontinental" data-client="TransContinental Freight & Logistics Corp" data-title="Global Smart Supply Chain & IoT Logistics Platform" data-industry="Logistics & Supply Chain">
+                                    TransContinental Logistics - Global Smart Supply Chain & IoT Logistics Platform (RFP-TCF-2026-LOGIX)
+                                </option>
+                                <option value="cloud_finops" data-client="Pinnacle Financial Systems" data-title="Enterprise Multi-Region Cloud Migration & FinOps Platform" data-industry="Financial Services">
+                                    Pinnacle FinSys - Enterprise Multi-Region Cloud Migration & FinOps Platform (RFP-PFS-2026-CLOUD)
+                                </option>
+                                <option value="telehealth" data-client="Trusted Friend Healthcare Systems" data-title="Patient Telehealth Portal & HIPAA Compliance Modernization" data-industry="Healthcare & Life Sciences">
+                                    Trusted Friend Healthcare - Patient Telehealth Portal & HIPAA Modernization (RFP-TFH-2026-MED)
+                                </option>
+                                <option value="autonomous_fleet" data-client="Apex High Mobility Global" data-title="Smart Mobility & Autonomous Fleet Telemetry Architecture" data-industry="Automotive & Transportation">
+                                    Apex High Mobility - Smart Mobility & Autonomous Fleet Telemetry (RFP-AHM-2026-AUTO)
+                                </option>
+                                <option value="fintech_api" data-client="Meridian FinTech Worldwide" data-title="Open Banking API Gateway & Microservices Infrastructure" data-industry="FinTech & Banking">
+                                    Meridian FinTech - Open Banking API Gateway & Microservices Infrastructure (RFP-MFW-2026-API)
+                                </option>
+                            </select>
+                            <div class="form-hint" style="margin-top: 8px;">Choose any document to instantly inspect its technical scope, title, and client parameters.</div>
+
+                            <!-- Selected Document Card -->
+                            <div id="selectedDocumentCard" class="selected-doc-card" style="display: none;">
+                                <div class="selected-doc-meta">
+                                    <div class="selected-doc-icon">
+                                        <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                                    </div>
+                                    <div style="min-width: 0;">
+                                        <div class="selected-doc-title" id="selectedDocNameText">Selected Document</div>
+                                        <div class="selected-doc-subtitle" id="selectedDocMetaText">Loaded Specifications • Ready for AI Synthesis</div>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                                    <span class="badge badge-success" style="display: inline-flex; align-items: center; gap: 4px;">
+                                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                        Document Selected
+                                    </span>
+                                    <button type="button" class="btn btn-secondary" id="clearSelectedDocBtn" style="padding: 6px 12px; font-size: 0.78rem;">
+                                        Clear
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 2: File Dropzone -->
+                    <div id="uploadFilePanel" style="display: none;">
+                        <div class="dropzone-container" id="requirementsDropzone">
+                            <div class="dropzone-icon">
+                                <svg class="svg-icon svg-icon-2xl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            </div>
+                            <div class="dropzone-title">Drag & drop client requirements document here</div>
+                            <div class="dropzone-subtitle">Supported formats: PDF, Word (DOCX), Text (TXT), Markdown (MD) • Max 50MB</div>
+                            <input type="file" id="requirementsFile" name="requirements_file" accept=".pdf,.docx,.txt,.md,.markdown" style="display: none;">
+                            
+                            <div class="dropzone-file-info" id="dropzoneFileInfo">
+                                <span><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg> Document Ready: <span id="dropzoneFileName"></span></span>
+                                <span style="font-size: 0.8rem; text-decoration: underline; cursor: pointer; color: var(--rose-600);">Click to replace</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 3: Raw Text Input -->
+                    <div id="pasteTextPanel" style="display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);">Paste full project specification, feature lists, and architectural criteria below:</span>
+                            <button type="button" class="btn btn-secondary" id="loadSampleRfpBtn" style="padding: 6px 14px; font-size: 0.82rem; color: var(--primary); font-weight: 700;">
+                                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                                Load Sample RFP (TransContinental Logistics)
+                            </button>
+                        </div>
+                        <textarea class="form-control" id="requirementsText" name="requirements_text" rows="9" placeholder="Paste RFP text, architectural scope, technical constraints, or deliverables list here..." style="font-family: var(--font-mono); font-size: 0.88rem;"></textarea>
+                    </div>
+                </div>
+
+                <!-- Wizard Step Footer -->
+                <div class="wizard-nav-footer">
+                    <button type="button" class="btn btn-secondary btn-wizard-prev" data-step-target="0">
+                        <span>← Back to Step 1: Client Details</span>
+                    </button>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-secondary btn-save-draft" onclick="handleSaveDraft();">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Save Draft</span>
+                        </button>
+                        <button type="button" class="btn btn-primary btn-wizard-next" data-step-target="2">
+                            <span>Continue to Step 3: Document Layout →</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3: DOCUMENT LAYOUT & BRAND ASSETS -->
+        <div class="wizard-pane" id="paneStep3">
+            <div class="dashboard-card">
+                <div class="pane-header-row">
+                    <div class="pane-header-title">
+                        <div class="pane-icon-badge green"><svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><path d="M21.3 8.7l-6-6a2 2 0 0 0-2.8 0L3 12.2a2 2 0 0 0 0 2.8l6 6a2 2 0 0 0 2.8 0l9.5-9.5a2 2 0 0 0 0-2.8z"></path><path d="M14.5 5.5l-2.5 2.5"></path><path d="M11.5 8.5L9 11"></path><path d="M8.5 11.5L6 14"></path></svg></div>
+                        <div>
+                            <h2>Step 3: Document Layout & Brand Assets</h2>
+                            <p>Configure document page dimensions, publication formatting standards, and corporate brand identity assets.</p>
+                        </div>
+                    </div>
+                    <span class="badge badge-info">Step 3 of 6</span>
+                </div>
+
+                <div class="pane-body-grid">
+                    <!-- Publication Standards & Dimensions -->
+                    <div class="form-section-card">
+                        <h4 class="form-section-title"><svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>Publication Standards & Dimensions</h4>
+
+                        <div class="form-group">
+                            <label class="form-label">Page Dimensions</label>
+                            <select class="form-control" name="page_size" id="pageSizeSelect">
+                                <option value="Letter" selected>US Letter (8.5 × 11 in)</option>
+                                <option value="A4">ISO A4 (210 × 297 mm)</option>
+                            </select>
+                            <div class="form-hint">Executive standard formatting dimensions for publication</div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Document Layout & Margins</label>
+                            <div class="layout-preset-pill-group" style="display: flex; gap: 10px; margin-top: 4px;">
+                                <div style="flex: 1; padding: 12px 14px; background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: var(--radius-md);">
+                                    <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary); margin-bottom: 3px;">Executive Margins</div>
+                                    <div style="font-size: 0.78rem; color: var(--text-secondary);">0.75 in (54 pt) symmetric gutters with dynamic two-pass running headers & page count.</div>
+                                </div>
+                            </div>
+                            <div class="form-hint" style="margin-top: 8px;">Standardized typography and layout calibrated to chosen template.</div>
+                        </div>
+                    </div>
+
+                    <!-- Publication Dimensions & Brand Assets -->
+                    <div class="form-section-card">
+                        <h4 class="form-section-title"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M21.3 8.7l-6-6a2 2 0 0 0-2.8 0L3 12.2a2 2 0 0 0 0 2.8l6 6a2 2 0 0 0 2.8 0l9.5-9.5a2 2 0 0 0 0-2.8z"></path><path d="M14.5 5.5l-2.5 2.5"></path><path d="M11.5 8.5L9 11"></path><path d="M8.5 11.5L6 14"></path></svg>Brand Identity & Header Assets</h4>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Brand Logo / Header Asset (Optional)</label>
+                            <div class="image-upload-wrapper">
+                                <!-- Hidden real file input for form submission -->
+                                <input type="file" class="form-control" name="logo_file" id="brandLogoFileInput" accept=".png,.jpg,.jpeg,.svg,.webp" style="display: none;">
+                                
+                                <!-- Dropzone trigger -->
+                                <div class="image-upload-dropzone" id="brandLogoDropzone">
+                                    <div class="dropzone-icon">
+                                        <svg class="svg-icon svg-icon-2xl" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                    </div>
+                                    <div class="dropzone-title" style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">Click to select or drag & drop brand logo</div>
+                                    <div class="dropzone-subtitle" style="font-size: 0.82rem; color: var(--text-secondary);">Supports PNG, JPG, JPEG, SVG, WebP • Max 10MB</div>
+                                    <button type="button" class="btn btn-secondary" id="brandLogoBrowseBtn" style="padding: 6px 14px; font-size: 0.82rem; margin-top: 4px;">
+                                        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                        Select Image
+                                    </button>
+                                </div>
+
+                                <!-- Live Preview Card -->
+                                <div class="image-preview-card" id="brandLogoPreviewCard" style="display: none;">
+                                    <img id="brandLogoPreviewImg" class="image-preview-thumbnail" src="" alt="Brand Logo Preview">
+                                    <div class="image-preview-meta">
+                                        <div class="image-preview-name" id="brandLogoPreviewName">logo.png</div>
+                                        <div class="image-preview-size" id="brandLogoPreviewSize">128 KB • Ready for Cover Page & Headers</div>
+                                    </div>
+                                    <div class="image-preview-actions">
+                                        <button type="button" class="btn btn-secondary" id="brandLogoChangeBtn" style="padding: 6px 12px; font-size: 0.8rem;">
+                                            <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                            Change
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" id="brandLogoRemoveBtn" style="padding: 6px 12px; font-size: 0.8rem; color: var(--rose-600);">
+                                            <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-hint" style="margin-top: 6px;">Rendered cleanly on the document cover page, headers, and client presentation.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wizard Step Footer -->
+                <div class="wizard-nav-footer">
+                    <button type="button" class="btn btn-secondary btn-wizard-prev" data-step-target="1">
+                        <span>← Back to Step 2: Project Scope</span>
+                    </button>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-secondary btn-save-draft" onclick="handleSaveDraft();">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Save Draft</span>
+                        </button>
+                        <button type="button" class="btn btn-primary btn-wizard-next" data-step-target="3">
+                            <span>Continue to Step 4: Timeline & Budget →</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 4: TIMELINE & BUDGET -->
+        <div class="wizard-pane" id="paneStep4">
+            <div class="dashboard-card">
+                <div class="pane-header-row">
+                    <div class="pane-header-title">
+                        <div class="pane-icon-badge amber"><svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></div>
+                        <div>
+                            <h2>Step 4: Timeline, Rates & PERT Commercial Scenarios</h2>
+                            <p>Configure billing currency, blended consultant rates, three-point PERT risk scenarios, and contingency reserve buffers.</p>
+                        </div>
+                    </div>
+                    <span class="badge badge-info">Step 4 of 6</span>
+                </div>
+
+                <!-- Currency & Rates -->
+                <div class="pane-body-grid" style="margin-bottom: 24px;">
+                    <div class="form-section-card">
+                        <h4 class="form-section-title"><svg class="svg-icon" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>Billing Currency & Rates</h4>
+
+                        <div class="form-group">
+                            <label class="form-label">Contract Currency</label>
+                            <select class="form-control" name="currency" id="fieldCurrency">
+                                {% for code, label in currencies %}
+                                    <option value="{{ code }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-hint">Auto-infer deduces local currency from geographic clues in the RFP</div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Blended Hourly Rate Override</label>
+                            <input type="number" step="5" min="30" max="600" class="form-control" name="hourly_rate" id="fieldHourlyRate" value="115.0">
+                            <div style="margin-top: 8px;">
+                                <label style="font-size: 0.82rem; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox" name="auto_rate" value="true" checked style="accent-color: var(--blue-600);">
+                                    <span>Auto-infer realistic agency day rate from client database</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contingency Reserve Slider -->
+                    <div class="form-section-card">
+                        <h4 class="form-section-title"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>Risk Contingency Reserve</h4>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <label class="form-label" style="margin-bottom: 0;">Contingency Reserve Percentage (%)</label>
+                                <span class="badge badge-warning" id="contingencyBadge" style="font-family: var(--font-mono); font-weight: 800;">15.0%</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 14px;">
+                                <input type="range" id="contingencySlider" min="0" max="35" step="0.5" value="15.0" style="flex: 1; accent-color: var(--amber-500);">
+                                <input type="number" step="0.5" min="0" max="40" class="form-control" name="contingency" id="contingencyInput" value="15.0" style="width: 90px; text-align: center;">
+                            </div>
+                            <div class="form-hint">Risk buffer applied to raw labor hours before final TCO calculation</div>
+                        </div>
+
+                        <!-- Revision Mode Toggle -->
+                        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
+                            <label style="font-size: 0.88rem; font-weight: 600; color: var(--navy-900); cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" name="is_revision" value="true" id="revisionCheckbox" style="accent-color: var(--blue-600); width: 18px; height: 18px;">
+                                <span>Enable Revision Mode (Compare and generate delta against v1.0)</span>
+                            </label>
+                            <div id="prevProposalUpload" style="display: none; margin-top: 12px;">
+                                <div class="dropzone-container" id="prevProposalDropzone" style="padding: 24px 16px;">
+                                    <div class="dropzone-icon">
+                                        <svg class="svg-icon svg-icon-xl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                    </div>
+                                    <div class="dropzone-title">Drag & drop previous proposal document here</div>
+                                    <div class="dropzone-subtitle">Supported formats: PDF, Word (DOCX), Text (TXT), Markdown (MD) • Max 50MB</div>
+                                    <input type="file" id="prevProposalFileInput" name="previous_proposal" accept=".txt,.md,.pdf,.docx" style="display: none;">
+                                    <div class="dropzone-file-info" id="prevProposalFileInfo">
+                                        <span><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg> Previous Proposal Ready: <span id="prevProposalFileName" class="dropzone-file-name"></span></span>
+                                        <span style="font-size: 0.8rem; text-decoration: underline; cursor: pointer; color: #D9535D;">Click to replace</span>
+                                    </div>
+                                </div>
+                                <div class="form-hint" style="margin-top: 6px;">Upload previous proposal document for automated diff analysis</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Commercial Scenario Model Cards -->
+                <div class="form-section-card">
+                    <label class="form-label" style="margin-bottom: 12px;">Select Commercial Scenario Model <span class="required">*</span></label>
+                    
+                    <select name="scenario" id="scenarioSelect" style="display: none;">
+                        <option value="Expected" selected>Expected</option>
+                        <option value="Most Likely">Most Likely</option>
+                        <option value="Low">Low</option>
+                        <option value="High">High</option>
+                    </select>
+
+                    <div class="format-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));">
+                        <!-- Expected Card -->
+                        <div class="scenario-card active" data-scenario="Expected">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span class="badge badge-success"><svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Recommended</span>
+                            </div>
+                            <div style="font-size: 1.1rem; font-weight: 800; color: var(--navy-900); margin-bottom: 4px;">Expected (PERT)</div>
+                            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--blue-600); margin-bottom: 6px;">(Low + 4×ML + High) / 6</div>
+                            <div style="font-size: 0.82rem; color: var(--text-secondary);">Weighted statistical mean. Best for formal RFP tenders with delivery risk.</div>
+                        </div>
+
+                        <!-- Most Likely Card -->
+                        <div class="scenario-card" data-scenario="Most Likely">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span class="badge badge-info">Standard Baseline</span>
+                            </div>
+                            <div style="font-size: 1.1rem; font-weight: 800; color: var(--navy-900); margin-bottom: 4px;">Most Likely</div>
+                            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--blue-600); margin-bottom: 6px;">Mode Baseline</div>
+                            <div style="font-size: 0.82rem; color: var(--text-secondary);">Standard engineering labor estimates assuming normal delivery velocity.</div>
+                        </div>
+
+                        <!-- Low Card -->
+                        <div class="scenario-card" data-scenario="Low">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span class="badge badge-secondary">Optimistic Bound</span>
+                            </div>
+                            <div style="font-size: 1.1rem; font-weight: 800; color: var(--navy-900); margin-bottom: 4px;">Low (Optimistic)</div>
+                            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--blue-600); margin-bottom: 6px;">Fast-Path Execution</div>
+                            <div style="font-size: 0.82rem; color: var(--text-secondary);">Lower-bound cost ceiling for tight client budgets with pre-existing modules.</div>
+                        </div>
+
+                        <!-- High Card -->
+                        <div class="scenario-card" data-scenario="High">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span class="badge badge-warning">Stress-Tested</span>
+                            </div>
+                            <div style="font-size: 1.1rem; font-weight: 800; color: var(--navy-900); margin-bottom: 4px;">High (Conservative)</div>
+                            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--blue-600); margin-bottom: 6px;">Stress Buffer</div>
+                            <div style="font-size: 0.82rem; color: var(--text-secondary);">Maximum risk buffer for complex migrations, compliance, and heavy APIs.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wizard Step Footer -->
+                <div class="wizard-nav-footer">
+                    <button type="button" class="btn btn-secondary btn-wizard-prev" data-step-target="2">
+                        <span>← Back to Step 3: Document Layout</span>
+                    </button>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-secondary btn-save-draft" onclick="handleSaveDraft();">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Save Draft</span>
+                        </button>
+                        <button type="button" class="btn btn-primary btn-wizard-next" data-step-target="4">
+                            <span>Continue to Step 5: Template Selection →</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 5: TEMPLATE SELECTION -->
+        <div class="wizard-pane" id="paneStep5">
+            <div class="dashboard-card">
+                <div class="pane-header-row">
+                    <div class="pane-header-title">
+                        <div class="pane-icon-badge blue"><svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
+                        <div>
+                            <h2>Step 5: Proposal Formatting Template Selection</h2>
+                            <p>Choose your preferred document template preset and executive brand color theme.</p>
+                        </div>
+                    </div>
+                    <span class="badge badge-info">Step 5 of 6</span>
+                </div>
+
+                <!-- Proposal Formatting Style (Template) Selector -->
+                <div class="format-selection-container" style="margin-bottom: 28px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                        <div>
+                            <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--navy-900); margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
+                                <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg> Executive Proposal Formatting Templates <span class="required">*</span>
+                            </h4>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                Select your preferred professional template. The preview and downloaded PDF will match this formatting with 100% parity.
+                            </div>
+                        </div>
+                        <span class="badge badge-info" id="selectedFormatBadge">Professional Corporate</span>
+                    </div>
+
+                    <input type="hidden" name="proposal_style" id="proposalStyleInput" value="professional_corporate">
+
+                    <!-- 6 Interactive Format Cards -->
+                    <div class="format-cards-grid">
+                        {% for fmt in proposal_formats %}
+                            <div class="format-card {% if fmt.id == 'professional_corporate' %}active{% endif %}" data-format-id="{{ fmt.id }}" data-format-name="{{ fmt.name }}" data-format-badge="{{ fmt.badge }}">
+                                <div class="format-card-top">
+                                    <div class="format-card-icon">{{ fmt.icon }}</div>
+                                    <span class="format-card-badge">{{ fmt.badge }}</span>
+                                </div>
+                                <div class="format-card-title">{{ fmt.name }}</div>
+                                <div class="format-card-desc">{{ fmt.description }}</div>
+                                <div class="format-traits-bar">
+                                    <span class="format-trait-tag"><svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg> {{ fmt.heading_font }}</span>
+                                    <span class="format-trait-tag"><svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M21.3 8.7l-6-6a2 2 0 0 0-2.8 0L3 12.2a2 2 0 0 0 0 2.8l6 6a2 2 0 0 0 2.8 0l9.5-9.5a2 2 0 0 0 0-2.8z"></path></svg> {{ fmt.body_size }}pt font</span>
+                                    <span class="format-trait-tag"><svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M14.5 5.5l-2.5 2.5"></path><path d="M11.5 8.5L9 11"></path><path d="M8.5 11.5L6 14"></path></svg> {{ fmt.margin_pt }}pt margin</span>
+                                    <span class="format-trait-tag"><svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg> {{ fmt.cover_style|title }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Brand Theme Palette Selector -->
+                <div class="form-section-card">
+                    <label class="form-label" style="margin-bottom: 14px;">Select Brand Color Palette <span class="required">*</span></label>
+
+                    <select name="theme_choice" id="themeSelect" style="display: none;">
+                        {% for t in themes %}
+                            <option value="{{ t }}" {% if t == "Voltra Classic" %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <div class="format-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                        {% for t in themes %}
+                            <div class="theme-card {% if t == 'Voltra Classic' %}active{% endif %}" data-theme="{{ t }}">
+                                <div style="font-weight: 700; font-size: 0.95rem; color: var(--navy-900); margin-bottom: 4px;">{{ t }}</div>
+                                <div style="font-size: 0.78rem; color: var(--text-muted);">Executive Palette</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Wizard Step Footer -->
+                <div class="wizard-nav-footer">
+                    <button type="button" class="btn btn-secondary btn-wizard-prev" data-step-target="3">
+                        <span>← Back to Step 4: Timeline & Budget</span>
+                    </button>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-secondary btn-save-draft" onclick="handleSaveDraft();">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Save Draft</span>
+                        </button>
+                        <button type="button" class="btn btn-primary btn-wizard-next" data-step-target="5">
+                            <span>Continue to Step 6: Preview & Finalize →</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 6: PREVIEW & FINALIZE -->
+        <div class="wizard-pane" id="paneStep6">
+            <div class="dashboard-card">
+                <div class="pane-header-row">
+                    <div class="pane-header-title">
+                        <div class="pane-icon-badge green"><svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4.5c1.62-1.63 5-2.5 5-2.5"></path><path d="M15 12v5s3.03-.55 4.5-2c1.63-1.62 2.5-5 2.5-5"></path></svg></div>
+                        <div>
+                            <h2>Step 6: Pre-Flight Review & Launch Synthesis</h2>
+                            <p>Verify your synthesized proposal manifest, save drafts, or execute the multi-pass AI generation pipeline.</p>
+                        </div>
+                    </div>
+                    <span class="badge badge-success">Ready to Generate</span>
+                </div>
+
+                <!-- Pre-Flight Manifest Summary Dashboard -->
+                <div class="manifest-summary-card" aria-label="Proposal Synthesis Manifest Summary">
+                    <!-- 1. Header -->
+                    <div class="manifest-summary-header">
+                        <h4 class="manifest-summary-title">
+                            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                            <span>Proposal Synthesis Manifest Summary</span>
+                        </h4>
+                        <span class="manifest-status-badge">
+                            <span class="pulse-dot"></span>
+                            Pre-Flight Verified
+                        </span>
+                    </div>
+
+                    <!-- 2. Hero Row (Project Title & Client Enterprise) -->
+                    <div class="manifest-hero-grid">
+                        <!-- Hero Card 1: Project Title (Jump to Step 2) -->
+                        <div class="manifest-card manifest-hero-card" data-jump-step="1" role="button" tabindex="0" aria-label="Edit Project Title (Jump to Step 2)">
+                            <div class="manifest-card-top">
+                                <div class="manifest-card-label">
+                                    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                                    <span>Project Title</span>
+                                </div>
+                                <span class="manifest-jump-hint" title="Click to edit in Step 2">Step 2 ↗</span>
+                            </div>
+                            <div class="manifest-hero-body">
+                                <div class="manifest-hero-value" id="revProjectName">Smart Supply Chain Platform</div>
+                            </div>
+                        </div>
+
+                        <!-- Hero Card 2: Client Enterprise (Jump to Step 1) -->
+                        <div class="manifest-card manifest-hero-card" data-jump-step="0" role="button" tabindex="0" aria-label="Edit Client Enterprise (Jump to Step 1)">
+                            <div class="manifest-card-top">
+                                <div class="manifest-card-label">
+                                    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                    <span>Client Enterprise</span>
+                                </div>
+                                <span class="manifest-jump-hint" title="Click to edit in Step 1">Step 1 ↗</span>
+                            </div>
+                            <div class="manifest-hero-body">
+                                <div class="manifest-hero-value is-placeholder" id="revClientName">[Client: Auto-infer]</div>
+                                <span class="manifest-placeholder-tag">Auto</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Details Grid (Proposing Entity, Currency, Commercial Scenario, Formatting Template) -->
+                    <div class="manifest-details-grid">
+                        <!-- Detail 1: Proposing Entity (Jump to Step 1) -->
+                        <div class="manifest-card manifest-detail-card" data-jump-step="0" role="button" tabindex="0" aria-label="Edit Proposing Entity (Jump to Step 1)">
+                            <div class="manifest-card-top">
+                                <div class="manifest-card-label">
+                                    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                                    <span>Proposing Entity</span>
+                                </div>
+                                <span class="manifest-jump-hint" title="Click to edit in Step 1">Step 1 ↗</span>
+                            </div>
+                            <div class="manifest-detail-body">
+                                <div class="manifest-detail-value font-emerald is-placeholder" id="revVendorName">[Our Company]</div>
+                                <span class="manifest-placeholder-tag">Not set</span>
+                            </div>
+                        </div>
+
+                        <!-- Detail 2: Contract Currency (Jump to Step 1) -->
+                        <div class="manifest-card manifest-detail-card" data-jump-step="0" role="button" tabindex="0" aria-label="Edit Currency (Jump to Step 1)">
+                            <div class="manifest-card-top">
+                                <div class="manifest-card-label">
+                                    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                                    <span>Contract Currency</span>
+                                </div>
+                                <span class="manifest-jump-hint" title="Click to edit in Step 1">Step 1 ↗</span>
+                            </div>
+                            <div class="manifest-detail-body">
+                                <div class="manifest-detail-value" id="revCurrency">USD ($)</div>
+                            </div>
+                        </div>
+
+                        <!-- Detail 3: Commercial Scenario (Jump to Step 4) -->
+                        <div class="manifest-card manifest-detail-card" data-jump-step="3" role="button" tabindex="0" aria-label="Edit Commercial Scenario (Jump to Step 4)">
+                            <div class="manifest-card-top">
+                                <div class="manifest-card-label">
+                                    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                                    <span>Commercial Scenario</span>
+                                </div>
+                                <span class="manifest-jump-hint" title="Click to edit in Step 4">Step 4 ↗</span>
+                            </div>
+                            <div class="manifest-detail-body manifest-scenario-chips">
+                                <span class="scenario-badge" id="revScenario">Expected (PERT)</span>
+                                <span class="reserve-chip" id="revContingency">15.0% Reserve</span>
+                            </div>
+                        </div>
+
+                        <!-- Detail 4: Formatting Template (Jump to Step 5) -->
+                        <div class="manifest-card manifest-detail-card" data-jump-step="4" role="button" tabindex="0" aria-label="Edit Formatting Template (Jump to Step 5)">
+                            <div class="manifest-card-top">
+                                <div class="manifest-card-label">
+                                    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                                    <span>Formatting Template</span>
+                                </div>
+                                <span class="manifest-jump-hint" title="Click to edit in Step 5">Step 5 ↗</span>
+                            </div>
+                            <div class="manifest-detail-body">
+                                <div class="manifest-detail-value font-primary-accent">
+                                    <span id="revStyle">Professional Corporate</span>
+                                    <span class="manifest-pagesize-badge">(<span id="revPageSize">Letter</span>)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. Validation Checklist (2x2 Grid of Validation Tiles) -->
+                    <div class="manifest-validation-section">
+                        <div class="manifest-validation-grid">
+                            <!-- Tile 1 -->
+                            <div class="validation-tile">
+                                <div class="validation-icon-circle" aria-hidden="true">
+                                    <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="validation-tile-content">
+                                    <div class="validation-tile-title">Scope Validated</div>
+                                    <div class="validation-tile-desc">Client requirements document scope extracted and validated for 10 architectural sections.</div>
+                                </div>
+                            </div>
+
+                            <!-- Tile 2 -->
+                            <div class="validation-tile">
+                                <div class="validation-icon-circle" aria-hidden="true">
+                                    <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="validation-tile-content">
+                                    <div class="validation-tile-title">PERT Matrix Loaded</div>
+                                    <div class="validation-tile-desc">Deterministic PERT matrix loaded with 6 financial KPIs and labor breakdown.</div>
+                                </div>
+                            </div>
+
+                            <!-- Tile 3 -->
+                            <div class="validation-tile">
+                                <div class="validation-icon-circle" aria-hidden="true">
+                                    <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="validation-tile-content">
+                                    <div class="validation-tile-title">Builders Ready</div>
+                                    <div class="validation-tile-desc">ReportLab PDF canvas and Voltra python-docx builders ready with selected formatting template.</div>
+                                </div>
+                            </div>
+
+                            <!-- Tile 4 -->
+                            <div class="validation-tile">
+                                <div class="validation-icon-circle" aria-hidden="true">
+                                    <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="validation-tile-content">
+                                    <div class="validation-tile-title">Visual QA Armed</div>
+                                    <div class="validation-tile-desc">Automated visual QA inspector armed to verify zero layout defects and compliance.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        // Step jump handler for manifest summary cards
+                        document.querySelectorAll('.manifest-card[data-jump-step]').forEach(function(card) {
+                            function jumpHandler(e) {
+                                e.preventDefault();
+                                var stepIdx = card.getAttribute('data-jump-step');
+                                if (stepIdx !== null) {
+                                    var stepBtn = document.getElementById('stepNode' + stepIdx) || document.querySelector('[data-step="' + stepIdx + '"]');
+                                    if (stepBtn) {
+                                        stepBtn.click();
+                                    }
+                                }
+                            }
+                            card.addEventListener('click', jumpHandler);
+                            card.addEventListener('keydown', function(e) {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    jumpHandler(e);
+                                }
+                            });
+                        });
+
+                        // Dynamic placeholder & auto-inferred inspector
+                        function inspectManifestPlaceholders() {
+                            var fields = [
+                                { id: 'revProjectName', tag: 'Not set', pattern: /untitled|not\s*set|\bnew\b|^$/i },
+                                { id: 'revClientName', tag: 'Auto', pattern: /\[client:\s*auto-infer\]|auto-infer|\bnew\b|^$/i },
+                                { id: 'revVendorName', tag: 'Not set', pattern: /\[our\s*company\]|not\s*set|\bnew\b|^$/i }
+                            ];
+
+                            fields.forEach(function(f) {
+                                var el = document.getElementById(f.id);
+                                if (!el) return;
+                                var text = (el.textContent || '').trim();
+                                var parent = el.parentElement;
+                                var tag = parent ? parent.querySelector('.manifest-placeholder-tag') : null;
+
+                                if (f.pattern.test(text)) {
+                                    el.classList.add('is-placeholder');
+                                    if (!tag && parent) {
+                                        tag = document.createElement('span');
+                                        tag.className = 'manifest-placeholder-tag';
+                                        tag.textContent = f.tag;
+                                        el.insertAdjacentElement('afterend', tag);
+                                    }
+                                } else {
+                                    el.classList.remove('is-placeholder');
+                                    if (tag) tag.remove();
+                                }
+                            });
+                        }
+
+                        if (window.MutationObserver) {
+                            var observer = new MutationObserver(inspectManifestPlaceholders);
+                            ['revProjectName', 'revClientName', 'revVendorName'].forEach(function(id) {
+                                var el = document.getElementById(id);
+                                if (el) observer.observe(el, { childList: true, characterData: true, subtree: true });
+                            });
+                        }
+
+                        inspectManifestPlaceholders();
+                    });
+                </script>
+
+                <!-- Launch Synthesis CTA Area -->
+                <div style="text-align: center; margin: 32px 0 20px;">
+                    <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary btn-lg" style="padding: 16px 32px; font-weight: 700;" onclick="handleSaveDraft();">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Save as Draft</span>
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-lg shadow-glow generate-cta-btn" id="generateProposalBtn">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg><span>Launch AI Synthesis & Generate Proposal</span>
+                        </button>
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 12px;">
+                        Executes distillation, deterministic PERT estimation, and automated visual QA inspection.
+                    </div>
+                </div>
+
+                <!-- Wizard Step Footer -->
+                <div class="wizard-nav-footer">
+                    <button type="button" class="btn btn-secondary btn-wizard-prev" data-step-target="4">
+                        <span>← Back to Step 5: Template Selection</span>
+                    </button>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-secondary btn-save-draft" onclick="handleSaveDraft();">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span>Save as Draft</span>
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="btnPreviewFinalize">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg><span>Preview & Finalize Proposal</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- ==========================================================================
+     Generation Overlay Modal
+     ========================================================================== -->
+<div class="overlay-modal" id="progressModal">
+    <div class="modal-content">
+        <div class="spinner-circle"></div>
+        <h3 style="font-size: 1.35rem; margin-bottom: 8px; font-weight: 800; color: var(--navy-900);">Synthesizing Proposal</h3>
+        <p id="progressStatusText" style="color: var(--blue-600); font-size: 0.94rem; font-weight: 600;">
+            Decomposing client requirements & extracting architectural drivers...
+        </p>
+
+        <ul class="progress-steps">
+            <li class="step-item active" id="step1">
+                <span class="step-bullet">1</span>
+                <span>Requirements parsing & scope extraction</span>
+            </li>
+            <li class="step-item" id="step2">
+                <span class="step-bullet">2</span>
+                <span>Architecture blueprint & section outline generation</span>
+            </li>
+            <li class="step-item" id="step3">
+                <span class="step-bullet">3</span>
+                <span>Deterministic PERT cost & milestone estimation</span>
+            </li>
+            <li class="step-item" id="step4">
+                <span class="step-bullet">4</span>
+                <span>ReportLab PDF & Voltra DOCX document formatting</span>
+            </li>
+            <li class="step-item" id="step5">
+                <span class="step-bullet">5</span>
+                <span>Automated visual QA defect inspection</span>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    document.getElementById('revisionCheckbox')?.addEventListener('change', function() {
+        const uploader = document.getElementById('prevProposalUpload');
+        if (uploader) {
+            uploader.style.display = this.checked ? 'block' : 'none';
+            if (this.checked && typeof window.initDropzones === 'function') {
+                window.initDropzones();
+            }
+        }
+    });
+
+    // Project Versioning Selection Handlers
+    function handleProjectModeChange(mode) {
+        const box = document.getElementById('existingProjectSelectBox');
+        if (box) {
+            box.style.display = mode === 'existing' ? 'block' : 'none';
+        }
+        if (mode === 'new') {
+            const sel = document.getElementById('fieldExistingProjectId');
+            if (sel) sel.value = '';
+            const badge = document.getElementById('versionNoticeBadge');
+            if (badge) badge.style.display = 'none';
+        }
+    }
+
+    function onSelectExistingProject(sel) {
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt || !opt.value) return;
+        const name = opt.getAttribute('data-name');
+        const client = opt.getAttribute('data-client');
+        const vendor = opt.getAttribute('data-vendor');
+        const nextV = opt.getAttribute('data-nextv');
+
+        const nameInput = document.getElementById('fieldProjectName');
+        if (nameInput && name) nameInput.value = name;
+
+        const clientInput = document.getElementById('fieldClientName');
+        if (clientInput && client) clientInput.value = client;
+
+        const vendorInput = document.getElementById('fieldVendorName');
+        if (vendorInput && vendor) vendorInput.value = vendor;
+
+        const badge = document.getElementById('versionNoticeBadge');
+        if (badge && nextV) {
+            badge.innerHTML = `<svg class="svg-icon svg-icon-xs" style="margin-right: 4px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg> Document will be uploaded as <b>${nextV}</b> for project "<b>${name}</b>"`;
+            badge.style.display = 'block';
+        }
+    }
+
+    // Save Draft Handler
+    function handleSaveDraft() {
+        const form = document.getElementById('proposalGeneratorForm');
+        if (!form) return;
+        const formData = new FormData(form);
+        
+        if (window.AppAlert) {
+            window.AppAlert.info("Saving proposal draft to database...", "Saving Draft");
+        }
+
+        fetch("{% url 'api_save_draft' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (window.AppAlert) {
+                    window.AppAlert.success(data.message || "Draft saved successfully!");
+                }
+                setTimeout(() => {
+                    if (data.redirect_url) {
+                        window.location.href = data.redirect_url;
+                    }
+                }, 1200);
+            } else {
+                if (window.AppAlert) {
+                    window.AppAlert.error(data.error || "Could not save draft.");
+                }
+            }
+        })
+        .catch(err => {
+            if (window.AppAlert) {
+                window.AppAlert.error("Network error while saving draft.");
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Companies Directory | Super Admin Portal{% endblock %}
+
+{% block content %}
+<div class="settings-page-container">
+
+    <!-- Header -->
+    <div class="history-header-card">
+        <div class="history-header-left">
+            <div class="studio-eyebrow" style="background: rgba(58, 15, 52, 0.08); border: 1px solid rgba(58, 15, 52, 0.15);">
+                <svg class="svg-icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                <span style="color: var(--brand-aubergine); font-weight: 800;">SaaS Multi-Tenant Oversight</span>
+            </div>
+            <h1 class="history-title">Enterprise Companies Directory</h1>
+            <p class="history-subtitle">
+                Inspect, configure, and monitor client tenant organizations, subscription tiers, seat limits, and AI inference quotas.
+            </p>
+        </div>
+        <div class="history-header-actions" style="display: flex; gap: 10px;">
+            <button type="button" class="btn btn-primary shadow-glow" onclick="document.getElementById('createCompanyCard').style.display = document.getElementById('createCompanyCard').style.display === 'none' ? 'block' : 'none';">
+                <svg class="svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Add Enterprise Company</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Onboard New Company Card (Collapsible) -->
+    <div id="createCompanyCard" class="dashboard-card edit-section-card" style="display: none; margin-bottom: 24px; border: 2px solid rgba(58, 15, 52, 0.25);">
+        <div class="pane-header-title" style="margin-bottom: 18px;">
+            <div class="pane-icon-badge purple">
+                <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </div>
+            <div>
+                <h3>Onboard New Enterprise Tenant</h3>
+                <p>Register a new company organization with subscription tier and AI quota limits.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'super_admin_company_create' %}">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Company Name <span class="required">*</span></label>
+                    <input type="text" class="form-control" name="name" required placeholder="e.g. Acme Global Systems Inc.">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Contact / Admin Email</label>
+                    <input type="email" class="form-control" name="contact_email" placeholder="admin@acmeglobal.com">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Subscription Plan</label>
+                    <select class="form-control" name="plan">
+                        <option value="Enterprise" selected>Enterprise (Unlimited / 1000+ Runs/mo)</option>
+                        <option value="Growth">Growth (250 AI Runs/mo)</option>
+                        <option value="Starter">Starter (50 AI Runs/mo)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Monthly AI Quota (Runs)</label>
+                    <input type="number" class="form-control" name="monthly_ai_quota" value="500" min="10" max="10000">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Max Allowed Seats</label>
+                    <input type="number" class="form-control" name="max_seats" value="25" min="1" max="500">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Account Status</label>
+                    <select class="form-control" name="status">
+                        <option value="Active" selected>Active</option>
+                        <option value="Trial">Trial</option>
+                        <option value="Suspended">Suspended</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 18px;">
+                <label class="form-label">Operational Notes (Optional)</label>
+                <input type="text" class="form-control" name="notes" placeholder="Contract notes, billing references, SLA level...">
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('createCompanyCard').style.display='none';">Cancel</button>
+                <button type="submit" class="btn btn-primary shadow-glow">Onboard & Save Company</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="dashboard-card" style="padding: 16px 20px; margin-bottom: 20px;">
+        <form method="GET" action="{% url 'super_admin_companies' %}" style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+            <div style="display: flex; gap: 12px; flex: 1; min-width: 280px; align-items: center;">
+                <div style="position: relative; flex: 1;">
+                    <input type="text" name="q" value="{{ query }}" placeholder="Search companies by name or email..." class="form-control" style="padding-left: 36px;">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </div>
+                
+                <select name="plan" class="form-control" style="width: 160px;" onchange="this.form.submit();">
+                    <option value="">All Plans</option>
+                    {% for p in plans %}
+                        <option value="{{ p }}" {% if plan_filter == p %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="status" class="form-control" style="width: 150px;" onchange="this.form.submit();">
+                    <option value="">All Statuses</option>
+                    {% for s in statuses %}
+                        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="btn btn-secondary btn-sm" style="padding: 9px 14px;">Filter</button>
+                {% if query or plan_filter or status_filter %}
+                    <a href="{% url 'super_admin_companies' %}" class="btn btn-secondary btn-sm" style="padding: 9px 14px;">Clear</a>
+                {% endif %}
+            </div>
+
+            <div style="font-size: 0.82rem; color: var(--text-secondary); font-weight: 600;">
+                Showing {{ total_count }} Organization{{ total_count|pluralize }}
+            </div>
+        </form>
+    </div>
+
+    <!-- Companies Table Card -->
+    <div class="dashboard-card edit-section-card">
+        <div class="table-responsive">
+            <table class="data-table" style="width: 100%; border-collapse: separate; border-spacing: 0 8px;">
+                <thead>
+                    <tr>
+                        <th>Company Name</th>
+                        <th>Subscription Plan</th>
+                        <th>Active Seats</th>
+                        <th>Proposals</th>
+                        <th>AI Quota Used</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Management Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in companies %}
+                    <tr style="background: rgba(255, 255, 255, 0.45); border-radius: var(--radius-sm);">
+                        <td>
+                            <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-primary);">
+                                <a href="{% url 'super_admin_company_detail' c.pk %}" style="color: inherit; text-decoration: none;">
+                                    {{ c.name }}
+                                </a>
+                            </div>
+                            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">
+                                {{ c.contact_email|default:c.slug }} · Created {{ c.created_at|date:"M d, Y" }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge {% if c.plan == 'Enterprise' %}badge-purple{% elif c.plan == 'Growth' %}badge-info{% else %}badge-secondary{% endif %}" style="font-size: 0.76rem; padding: 4px 10px;">
+                                {{ c.plan }}
+                            </span>
+                        </td>
+                        <td>
+                            <span style="font-weight: 700; color: var(--text-primary);">{{ c.members_count }}</span>
+                            <span style="font-size: 0.76rem; color: var(--text-muted);">/ {{ c.max_seats }} seats</span>
+                        </td>
+                        <td>
+                            <span style="font-weight: 700; color: var(--brand-aubergine);">{{ c.proposals_count }}</span>
+                            <span style="font-size: 0.76rem; color: var(--text-muted);">proposals</span>
+                        </td>
+                        <td style="min-width: 140px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-secondary);">{{ c.used_quota }} / {{ c.monthly_ai_quota }}</span>
+                                <span style="font-size: 0.72rem; color: var(--text-muted);">{{ c.quota_usage_percent }}%</span>
+                            </div>
+                            <div style="height: 6px; background: rgba(0,0,0,0.08); border-radius: 3px; overflow: hidden;">
+                                <div style="width: {{ c.quota_usage_percent }}%; height: 100%; background: {% if c.quota_usage_percent > 85 %}var(--error){% elif c.quota_usage_percent > 50 %}var(--amber-500){% else %}var(--brand-aubergine){% endif %};"></div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if c.status == 'Active' %}
+                                <span class="badge badge-success" style="font-size: 0.75rem; padding: 4px 10px;">Active</span>
+                            {% elif c.status == 'Suspended' %}
+                                <span class="badge badge-danger" style="font-size: 0.75rem; padding: 4px 10px;">Suspended</span>
+                            {% else %}
+                                <span class="badge badge-info" style="font-size: 0.75rem; padding: 4px 10px;">{{ c.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: inline-flex; gap: 8px; align-items: center;">
+                                <a href="{% url 'super_admin_company_detail' c.pk %}" class="btn btn-secondary btn-sm" style="padding: 5px 12px; font-size: 0.78rem;">
+                                    Configure
+                                </a>
+                                <form method="POST" action="{% url 'super_admin_company_toggle_status' c.pk %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    {% if c.status == 'Active' %}
+                                        <button type="submit" class="btn btn-danger btn-sm" style="padding: 5px 10px; font-size: 0.78rem;" title="Suspend this tenant">
+                                            Suspend
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-secondary btn-sm" style="padding: 5px 10px; font-size: 0.78rem; color: var(--success);" title="Activate this tenant">
+                                            Activate
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 36px; color: var(--text-muted);">
+                            No companies match the selected search criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+

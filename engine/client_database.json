@@ -1,0 +1,38 @@
+{
+  "guardian_shield": {
+    "client_id": "CLI-001",
+    "client_name": "Guardian Shield Technologies Ltd",
+    "project_name": "Proactive Personal Safety & Monitoring Platform",
+    "aliases": ["guardian shield", "guardian", "trusted friend", "personal safety monitoring", "personal safety", "lone worker"],
+    "industry": "IoT Safety & Consumer Security",
+    "key_contact": "Director of Product Engineering",
+    "primary_currency": "GBP"
+  },
+  "transcontinental": {
+    "client_id": "CLI-002",
+    "client_name": "TransContinental Freight & Logistics Corp",
+    "project_name": "Smart Supply Chain & IoT Logistics Platform",
+    "aliases": ["transcontinental", "freight", "logistics", "supply chain", "maritime"],
+    "industry": "Global Freight Logistics",
+    "key_contact": "VP of Technology & Operations",
+    "primary_currency": "USD"
+  },
+  "apex_logistics": {
+    "client_id": "CLI-003",
+    "client_name": "Apex Industrial Logistics Corporation",
+    "project_name": "Enterprise ERP Cloud Migration & Warehouse Management",
+    "aliases": ["apex", "erp migration", "industrial logistics", "warehouse"],
+    "industry": "Industrial Distribution & Enterprise ERP",
+    "key_contact": "Chief Information Officer",
+    "primary_currency": "USD"
+  },
+  "bella_riviera": {
+    "client_id": "CLI-004",
+    "client_name": "Bella Riviera Trattoria & Hospitality Group",
+    "project_name": "Omnichannel Digital Dining & Guest Engagement Platform",
+    "aliases": ["bella riviera", "trattoria", "restaurant", "hospitality", "dining"],
+    "industry": "Hospitality & Food Service",
+    "key_contact": "Managing Partner & Operations Director",
+    "primary_currency": "GBP"
+  }
+}

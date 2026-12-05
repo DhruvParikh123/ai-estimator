@@ -1,0 +1,560 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Requirement Comparison: {{ source_version.version_label }} vs {{ target_version.version_label }} | {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="version-comparison-page" style="padding-bottom: 2rem;">
+
+    <!-- Top Breadcrumb & Action Toolbar -->
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+        <nav style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #64748B;">
+            <a href="{% url 'projects_list' %}" style="color: #64748B; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>Projects Directory</span>
+            </a>
+            <span style="color: #CBD5E1;">/</span>
+            <a href="{% url 'project_detail' project.id %}" style="color: #64748B; text-decoration: none; font-weight: 600;">{{ project.name }}</a>
+            <span style="color: #CBD5E1;">/</span>
+            <span style="color: #1E293B; font-weight: 800;">Requirement Comparison ({{ source_version.version_label }} vs {{ target_version.version_label }})</span>
+        </nav>
+        <div style="display: flex; gap: 0.6rem; align-items: center;">
+            <a href="{% url 'project_detail' project.id %}" class="btn btn-sm" style="background: #DDE3E8; box-shadow: 3px 3px 7px #bec5cb, -3px -3px 7px #fcffff; border: 1px solid rgba(255,255,255,0.7); font-weight: 700; color: #334155; border-radius: 8px;">
+                <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                <span>Version History</span>
+            </a>
+            <a href="{% url 'download_comparison_pdf' project.id %}?source={{ source_version.version_number }}&target={{ target_version.version_number }}" class="btn btn-sm btn-primary shadow-glow" target="_blank" style="background: #3A0F34; color: #fff; font-weight: 700; border-radius: 8px; padding: 0.45rem 1rem;">
+                <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Download Comparison Report (PDF)</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Comparison Hero Header & Version Switcher Card -->
+    <div class="neu-hero-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+            <div>
+                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; color: #3A0F34; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem;">
+                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                    <span>Automatic Requirement Comparison & Impact Engine</span>
+                </div>
+                <h1 style="font-size: 1.65rem; font-weight: 800; color: #1E293B; margin: 0 0 0.35rem 0; line-height: 1.25;">
+                    {{ project.name }}
+                </h1>
+                <p style="font-size: 0.88rem; color: #64748B; margin: 0;">
+                    Comparing baseline <b style="color: #3A0F34;">{{ source_version.version_label }}</b> ({{ source_version.original_filename|truncatechars:35 }}) with updated <b style="color: #27845B;">{{ target_version.version_label }}</b> ({{ target_version.original_filename|truncatechars:35 }})
+                </p>
+            </div>
+
+            <!-- Version Switcher Dropdown Form (Neumorphic Inset) -->
+            <form method="GET" action="{% url 'version_comparison' project.id %}" style="display: flex; gap: 0.75rem; align-items: center; background: #DDE3E8; box-shadow: inset 2px 2px 5px #bec5cb, inset -2px -2px 5px #fcffff; padding: 0.5rem 0.85rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.6);">
+                <div style="display: flex; align-items: center; gap: 0.4rem;">
+                    <span style="font-size: 0.78rem; font-weight: 800; color: #475569; text-transform: uppercase;">Baseline:</span>
+                    <select name="source" class="form-select form-select-sm" onchange="this.form.submit()">
+                        {% for v in versions %}
+                            <option value="{{ v.version_number }}" {% if v.id == source_version.id %}selected{% endif %}>
+                                {{ v.version_label }} ({{ v.created_at|date:"M d" }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <span style="color: #94A3B8; font-weight: 800; font-size: 0.85rem;">vs</span>
+
+                <div style="display: flex; align-items: center; gap: 0.4rem;">
+                    <span style="font-size: 0.78rem; font-weight: 800; color: #475569; text-transform: uppercase;">Updated:</span>
+                    <select name="target" class="form-select form-select-sm" onchange="this.form.submit()">
+                        {% for v in versions %}
+                            <option value="{{ v.version_number }}" {% if v.id == target_version.id %}selected{% endif %}>
+                                {{ v.version_label }} ({{ v.created_at|date:"M d" }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6 Rich Neumorphic KPI Metric Tiles -->
+    <div class="comparison-kpi-grid">
+        
+        <!-- Total Requirements -->
+        <div class="neu-kpi-card">
+            <div style="width: 46px; height: 46px; border-radius: 12px; background: rgba(58, 15, 52, 0.1); color: #3A0F34; display: flex; align-items: center; justify-content: center; box-shadow: inset 2px 2px 4px rgba(58, 15, 52, 0.15), inset -2px -2px 4px rgba(255, 255, 255, 0.8); flex-shrink: 0;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            </div>
+            <div>
+                <div style="font-size: 0.7rem; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em;">TOTAL COMPARED</div>
+                <div style="font-size: 1.65rem; font-weight: 800; color: #3A0F34; line-height: 1.1; margin: 2px 0;">{{ counts.total }}</div>
+                <div style="font-size: 0.75rem; color: #475569;">Distinct requirements</div>
+            </div>
+        </div>
+
+        <!-- Added (Green) -->
+        <div class="neu-kpi-card" style="border-top: 3px solid #27845B;">
+            <div style="width: 46px; height: 46px; border-radius: 12px; background: rgba(39, 132, 91, 0.12); color: #27845B; display: flex; align-items: center; justify-content: center; box-shadow: inset 2px 2px 4px rgba(39, 132, 91, 0.15), inset -2px -2px 4px rgba(255, 255, 255, 0.8); flex-shrink: 0;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </div>
+            <div>
+                <div style="font-size: 0.7rem; font-weight: 800; color: #27845B; text-transform: uppercase; letter-spacing: 0.05em;">ADDED REQS</div>
+                <div style="font-size: 1.65rem; font-weight: 800; color: #27845B; line-height: 1.1; margin: 2px 0;">{{ counts.added }}</div>
+                <div style="font-size: 0.75rem; color: #475569;">Newly introduced</div>
+            </div>
+        </div>
+
+        <!-- Modified (Blue) -->
+        <div class="neu-kpi-card" style="border-top: 3px solid #1A56DB;">
+            <div style="width: 46px; height: 46px; border-radius: 12px; background: rgba(26, 86, 219, 0.12); color: #1A56DB; display: flex; align-items: center; justify-content: center; box-shadow: inset 2px 2px 4px rgba(26, 86, 219, 0.15), inset -2px -2px 4px rgba(255, 255, 255, 0.8); flex-shrink: 0;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            </div>
+            <div>
+                <div style="font-size: 0.7rem; font-weight: 800; color: #1A56DB; text-transform: uppercase; letter-spacing: 0.05em;">MODIFIED REQS</div>
+                <div style="font-size: 1.65rem; font-weight: 800; color: #1A56DB; line-height: 1.1; margin: 2px 0;">{{ counts.modified }}</div>
+                <div style="font-size: 0.75rem; color: #475569;">Scope/spec updated</div>
+            </div>
+        </div>
+
+        <!-- Removed (Red) -->
+        <div class="neu-kpi-card" style="border-top: 3px solid #DC2626;">
+            <div style="width: 46px; height: 46px; border-radius: 12px; background: rgba(220, 38, 38, 0.12); color: #DC2626; display: flex; align-items: center; justify-content: center; box-shadow: inset 2px 2px 4px rgba(220, 38, 38, 0.15), inset -2px -2px 4px rgba(255, 255, 255, 0.8); flex-shrink: 0;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </div>
+            <div>
+                <div style="font-size: 0.7rem; font-weight: 800; color: #DC2626; text-transform: uppercase; letter-spacing: 0.05em;">REMOVED REQS</div>
+                <div style="font-size: 1.65rem; font-weight: 800; color: #DC2626; line-height: 1.1; margin: 2px 0;">{{ counts.removed }}</div>
+                <div style="font-size: 0.75rem; color: #475569;">De-scoped/deprecated</div>
+            </div>
+        </div>
+
+        <!-- Unchanged (Grey) -->
+        <div class="neu-kpi-card" style="border-top: 3px solid #64748B;">
+            <div style="width: 46px; height: 46px; border-radius: 12px; background: rgba(100, 116, 139, 0.12); color: #475569; display: flex; align-items: center; justify-content: center; box-shadow: inset 2px 2px 4px rgba(100, 116, 139, 0.15), inset -2px -2px 4px rgba(255, 255, 255, 0.8); flex-shrink: 0;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div>
+                <div style="font-size: 0.7rem; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em;">UNCHANGED REQS</div>
+                <div style="font-size: 1.65rem; font-weight: 800; color: #475569; line-height: 1.1; margin: 2px 0;">{{ counts.unchanged }}</div>
+                <div style="font-size: 0.75rem; color: #475569;">100% identical</div>
+            </div>
+        </div>
+
+        <!-- Scope Change % -->
+        <div class="neu-kpi-card" style="border-top: 3px solid #7C3AED;">
+            <div style="width: 46px; height: 46px; border-radius: 12px; background: rgba(124, 58, 237, 0.12); color: #7C3AED; display: flex; align-items: center; justify-content: center; box-shadow: inset 2px 2px 4px rgba(124, 58, 237, 0.15), inset -2px -2px 4px rgba(255, 255, 255, 0.8); flex-shrink: 0;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div>
+                <div style="font-size: 0.7rem; font-weight: 800; color: #7C3AED; text-transform: uppercase; letter-spacing: 0.05em;">SCOPE DELTA %</div>
+                <div style="font-size: 1.65rem; font-weight: 800; color: #7C3AED; line-height: 1.1; margin: 2px 0;">{{ counts.scope_change_pct }}%</div>
+                <div style="font-size: 0.75rem; color: #475569;">Total variance ratio</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- AI Impact Synthesis Executive Card -->
+    <div class="neu-hero-card" style="margin-bottom: 1.75rem; border-left: 5px solid #3A0F34;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+            <div style="flex: 1; min-width: min(100%, 300px);">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #3A0F34; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.45rem; display: flex; align-items: center; gap: 0.4rem;">
+                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    <span>AI Executive Change Synthesis</span>
+                </div>
+                <div class="neu-inset-well" style="margin-top: 0.5rem; padding: 14px 18px;">
+                    <p style="font-size: 0.925rem; color: #1E293B; margin: 0; line-height: 1.55;">
+                        {{ ai_impact.executive_summary }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Quick Delta Metrics Neumorphic Tiles -->
+            <div style="display: flex; gap: 0.85rem; flex-wrap: wrap;">
+                <div style="background: #DDE3E8; box-shadow: 4px 4px 10px #bec5cb, -4px -4px 10px #fcffff; border: 1px solid rgba(255,255,255,0.7); padding: 0.75rem 1.1rem; border-radius: 12px; text-align: center; min-width: 130px;">
+                    <div style="font-size: 0.7rem; color: #64748B; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">LABOR HOURS DELTA</div>
+                    <div style="font-size: 1.25rem; font-weight: 800; color: {% if cost_impact.additional_hours > 0 %}#DC2626{% else %}#27845B{% endif %}; margin-top: 2px;">
+                        {% if cost_impact.additional_hours > 0 %}+{% endif %}{{ cost_impact.additional_hours|floatformat:1 }} hrs
+                    </div>
+                </div>
+                <div style="background: #DDE3E8; box-shadow: 4px 4px 10px #bec5cb, -4px -4px 10px #fcffff; border: 1px solid rgba(255,255,255,0.7); padding: 0.75rem 1.1rem; border-radius: 12px; text-align: center; min-width: 130px;">
+                    <div style="font-size: 0.7rem; color: #64748B; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">FINANCIAL IMPACT</div>
+                    <div style="font-size: 1.25rem; font-weight: 800; color: #1E293B; margin-top: 2px;">
+                        {{ cost_impact.formatted_cost_delta }}
+                    </div>
+                </div>
+                <div style="background: #DDE3E8; box-shadow: 4px 4px 10px #bec5cb, -4px -4px 10px #fcffff; border: 1px solid rgba(255,255,255,0.7); padding: 0.75rem 1.1rem; border-radius: 12px; text-align: center; min-width: 130px;">
+                    <div style="font-size: 0.7rem; color: #64748B; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">TIMELINE IMPACT</div>
+                    <div style="font-size: 1.25rem; font-weight: 800; color: #1E293B; margin-top: 2px;">
+                        {% if timeline_changes.calendar_weeks_delta > 0 %}+{% endif %}{{ timeline_changes.calendar_weeks_delta|floatformat:1 }} wks
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Buttons Bar for Comparison Table -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;" id="comparisonFilterGroup">
+            <button type="button" class="neu-tab-btn active" onclick="filterComparisonTable('all', this)">
+                All ({{ counts.total }})
+            </button>
+            <button type="button" class="neu-tab-btn" onclick="filterComparisonTable('Added', this)">
+                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #27845B; margin-right: 4px;"></span>
+                Added ({{ counts.added }})
+            </button>
+            <button type="button" class="neu-tab-btn" onclick="filterComparisonTable('Modified', this)">
+                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #1A56DB; margin-right: 4px;"></span>
+                Modified ({{ counts.modified }})
+            </button>
+            <button type="button" class="neu-tab-btn" onclick="filterComparisonTable('Removed', this)">
+                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #DC2626; margin-right: 4px;"></span>
+                Removed ({{ counts.removed }})
+            </button>
+            <button type="button" class="neu-tab-btn" onclick="filterComparisonTable('Unchanged', this)">
+                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #64748B; margin-right: 4px;"></span>
+                Unchanged ({{ counts.unchanged }})
+            </button>
+        </div>
+
+        <div style="font-size: 0.8rem; color: #64748B; display: flex; align-items: center; gap: 0.85rem; background: rgba(255,255,255,0.4); padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.7);">
+            <span style="font-weight: 700;">Indicators:</span>
+            <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; background: #27845B; border-radius: 50%;"></span> Added</span>
+            <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; background: #1A56DB; border-radius: 50%;"></span> Modified</span>
+            <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; background: #DC2626; border-radius: 50%;"></span> Removed</span>
+            <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; background: #64748B; border-radius: 50%;"></span> Unchanged</span>
+        </div>
+    </div>
+
+    <!-- Detailed Requirement Comparison Table Card -->
+    <div class="neu-table-card mb-4">
+        <div class="table-responsive">
+            <table class="saas-table align-middle" id="comparisonTable" style="width: 100%;">
+                <thead>
+                    <tr style="background: #3A0F34 !important;">
+                        <th style="width: 110px; background: #3A0F34 !important; color: #ffffff !important; border-top-left-radius: 8px; padding: 12px 14px; font-weight: 800; font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase;">Req ID</th>
+                        <th style="min-width: 260px; background: #3A0F34 !important; color: #ffffff !important; padding: 12px 14px; font-weight: 800; font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase;">Baseline Requirement ({{ source_version.version_label }})</th>
+                        <th style="min-width: 260px; background: #3A0F34 !important; color: #ffffff !important; padding: 12px 14px; font-weight: 800; font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase;">Updated Requirement ({{ target_version.version_label }})</th>
+                        <th style="width: 130px; background: #3A0F34 !important; color: #ffffff !important; padding: 12px 14px; font-weight: 800; font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase;">Change Type</th>
+                        <th style="width: 230px; background: #3A0F34 !important; color: #ffffff !important; padding: 12px 14px; font-weight: 800; font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase;">Scope & Engineering Impact</th>
+                        <th style="width: 90px; text-align: center; background: #3A0F34 !important; color: #ffffff !important; border-top-right-radius: 8px; padding: 12px 14px; font-weight: 800; font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase;">Mapping</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in all_items %}
+                    <tr class="comp-row" data-change="{{ item.change_type }}" style="border-bottom: 1px solid rgba(203, 213, 225, 0.4); background: {% if item.change_type == 'Added' %}rgba(222, 247, 236, 0.75){% elif item.change_type == 'Modified' %}rgba(225, 239, 254, 0.75){% elif item.change_type == 'Removed' %}rgba(253, 232, 232, 0.75){% else %}rgba(255, 255, 255, 0.4){% endif %};">
+                        
+                        <!-- Req ID -->
+                        <td>
+                            <div style="font-weight: 800; color: #1E293B;">{{ item.req_id }}</div>
+                            <div style="font-size: 0.75rem; color: #64748B;">{{ item.category }}</div>
+                        </td>
+
+                        <!-- Previous Description -->
+                        <td>
+                            <div style="font-size: 0.875rem; color: #1E293B; line-height: 1.45;">
+                                {% if item.change_type == 'Added' %}
+                                    <span style="color: #94A3B8; font-style: italic;">(Not present in {{ source_version.version_label }})</span>
+                                {% else %}
+                                    {{ item.previous_description }}
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- Updated Description -->
+                        <td>
+                            <div style="font-size: 0.875rem; color: #1E293B; line-height: 1.45;">
+                                {% if item.change_type == 'Removed' %}
+                                    <span style="color: #9B1C1C; font-style: italic; text-decoration: line-through;">(Omitted / Deprecated in {{ target_version.version_label }})</span>
+                                {% else %}
+                                    {{ item.updated_description }}
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- Change Type Badge -->
+                        <td>
+                            {% if item.change_type == 'Added' %}
+                                <span class="badge" style="background: #03543F; color: #fff; font-weight: 700; padding: 0.35rem 0.65rem; border-radius: 6px;">
+                                    + Added
+                                </span>
+                            {% elif item.change_type == 'Modified' %}
+                                <span class="badge" style="background: #1E429F; color: #fff; font-weight: 700; padding: 0.35rem 0.65rem; border-radius: 6px;">
+                                    ~ Modified
+                                </span>
+                            {% elif item.change_type == 'Removed' %}
+                                <span class="badge" style="background: #9B1C1C; color: #fff; font-weight: 700; padding: 0.35rem 0.65rem; border-radius: 6px;">
+                                    - Removed
+                                </span>
+                            {% else %}
+                                <span class="badge" style="background: #4B5563; color: #fff; font-weight: 600; padding: 0.35rem 0.65rem; border-radius: 6px;">
+                                    = Unchanged
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Scope & Engineering Impact -->
+                        <td>
+                            <div style="font-size: 0.825rem; font-weight: 600; color: #1E293B;">
+                                {{ item.diff_summary }}
+                            </div>
+                            {% if item.estimated_hours_delta %}
+                                <div style="font-size: 0.775rem; color: #475569; margin-top: 0.2rem;">
+                                    Est. Effort: <b>{% if item.estimated_hours_delta > 0 %}+{% endif %}{{ item.estimated_hours_delta }} hrs</b>
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <!-- Manual Mapping Correction Action -->
+                        <td style="text-align: center;">
+                            <button type="button" class="btn btn-sm btn-ghost" style="padding: 4px;" title="Manually adjust mapping or override status" onclick="openMappingModal('{{ item.source_id|default:item.req_id }}', '{{ item.target_id|default:item.req_id }}', '{{ item.title|escapejs }}')">
+                                <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            </button>
+                        </td>
+
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 2rem; color: #64748B;">
+                            No requirements found to compare.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <tr id="comparisonEmptyFilterRow" style="display: none;">
+                        <td colspan="6" style="text-align: center; padding: 2.5rem; color: #64748B; font-weight: 600;">
+                            No requirements found matching the selected filter.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- AI-Powered Change Impact Analysis Deep Dive Panel -->
+    {% if ai_impact.itemized_analyses %}
+    <div class="neu-hero-card" style="margin-bottom: 2rem; border-left: 5px solid #27845B;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; color: #27845B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.35rem;">
+                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    <span>Autonomous AI Impact Evaluation</span>
+                </div>
+                <h2 style="font-size: 1.35rem; font-weight: 800; color: #1E293B; margin: 0;">
+                    AI-Powered Change Impact Analysis
+                </h2>
+                <div style="font-size: 0.85rem; color: #64748B; margin-top: 0.25rem;">
+                    Consequence analysis for each identified requirement adjustment with confirmed vs. AI-estimated boundaries.
+                </div>
+            </div>
+            <span class="badge" style="background: #DEF7EC; color: #03543F; font-weight: 800; padding: 0.45rem 0.85rem; border-radius: 8px; border: 1px solid #BCF0DA; font-size: 0.82rem;">
+                Confidence: High (AST & NLP Verified)
+            </span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            {% for item in ai_impact.itemized_analyses %}
+            <div style="background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 12px; padding: 1.25rem; box-shadow: inset 1px 1px 3px rgba(0,0,0,0.03);">
+                
+                <!-- Item Title & Change Header -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.65rem;">
+                        <span class="badge" style="{% if item.change_type == 'Added' %}background: #DEF7EC; color: #03543F; border: 1px solid #BCF0DA;{% elif item.change_type == 'Modified' %}background: #E1EFFE; color: #1E429F; border: 1px solid #B4C6FC;{% else %}background: #FDE8E8; color: #9B1C1C; border: 1px solid #F8B4B4;{% endif %} font-weight: 800; padding: 0.35rem 0.65rem; border-radius: 6px;">
+                            {{ item.change_type }}
+                        </span>
+                        <h4 style="font-size: 1.05rem; font-weight: 800; color: #1E293B; margin: 0;">
+                            {{ item.req_id }}: {{ item.title }}
+                        </h4>
+                    </div>
+
+                    <div style="display: flex; gap: 0.6rem; align-items: center;">
+                        <span class="badge" style="background: #EDE8EC; color: #3A0F34; font-weight: 800; padding: 0.35rem 0.65rem; border-radius: 6px;">
+                            Est. Effort: {% if item.ai_estimated_impact.engineering_hours > 0 %}+{% endif %}{{ item.ai_estimated_impact.engineering_hours }} hrs
+                        </span>
+                        <span class="badge" style="background: #DDE3E8; color: #334155; font-weight: 700; border: 1px solid rgba(255,255,255,0.7); padding: 0.35rem 0.65rem; border-radius: 6px;">
+                            Timeline: {{ item.ai_estimated_impact.timeline_impact }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 2-Column Grid: Confirmed Delta vs AI Estimated Consequence -->
+                <div class="comparison-impact-grid">
+                    
+                    <!-- Left: Confirmed Client Delta -->
+                    <div style="background: #DDE3E8; box-shadow: inset 1px 1px 3px #bec5cb, inset -1px -1px 3px #fcffff; padding: 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.6);">
+                        <div style="font-size: 0.725rem; font-weight: 800; color: #27845B; text-transform: uppercase; margin-bottom: 0.45rem; display: flex; align-items: center; gap: 0.35rem; letter-spacing: 0.05em;">
+                            <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span>Confirmed Client Requirement Change</span>
+                        </div>
+                        <div style="font-size: 0.88rem; color: #1E293B; margin-bottom: 0.5rem; line-height: 1.5;">
+                            <b>What changed:</b> {{ item.confirmed_change.what_changed }}
+                        </div>
+                        <div style="font-size: 0.8rem; color: #475569; background: rgba(255,255,255,0.6); padding: 0.6rem; border-radius: 6px; font-family: monospace; border: 1px solid rgba(255,255,255,0.8);">
+                            {{ item.confirmed_change.specification|truncatechars:180 }}
+                        </div>
+                    </div>
+
+                    <!-- Right: AI-Estimated Technical & Architectural Impact -->
+                    <div style="background: #DDE3E8; box-shadow: inset 1px 1px 3px #bec5cb, inset -1px -1px 3px #fcffff; padding: 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.6);">
+                        <div style="font-size: 0.725rem; font-weight: 800; color: #3A0F34; text-transform: uppercase; margin-bottom: 0.45rem; display: flex; align-items: center; gap: 0.35rem; letter-spacing: 0.05em;">
+                            <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                            <span>AI-Estimated Engineering Consequence</span>
+                        </div>
+                        <div style="font-size: 0.85rem; color: #1E293B; margin-bottom: 0.4rem; line-height: 1.45;">
+                            <b>Why important:</b> {{ item.ai_estimated_impact.why_important }}
+                        </div>
+                        <div style="font-size: 0.825rem; color: #1E293B; margin-bottom: 0.4rem;">
+                            <b>Affected modules:</b> 
+                            {% for m in item.ai_estimated_impact.affected_modules %}
+                                <span class="badge" style="background: #EDE8EC; color: #3A0F34; font-size: 0.75rem; font-weight: 700; margin-right: 3px; padding: 0.2rem 0.5rem; border-radius: 4px;">{{ m }}</span>
+                            {% endfor %}
+                        </div>
+                        <div style="font-size: 0.825rem; color: #1E293B; margin-bottom: 0.4rem;">
+                            <b>Architecture & Schema:</b> {{ item.ai_estimated_impact.architecture_modification }}
+                        </div>
+                        <div style="font-size: 0.825rem; color: #475569;">
+                            <b>Financial Delta:</b> <b style="color: #1E293B;">{{ item.ai_estimated_impact.technical_financial_impact }}</b>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Bottom Actions Toolbar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1rem 0;">
+        <a href="{% url 'project_detail' project.id %}" class="btn btn-sm" style="background: #DDE3E8; box-shadow: 3px 3px 7px #bec5cb, -3px -3px 7px #fcffff; border: 1px solid rgba(255,255,255,0.7); font-weight: 700; color: #334155; border-radius: 8px; padding: 0.5rem 1rem;">
+            <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <span>Back to Project Versions</span>
+        </a>
+
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'download_comparison_pdf' project.id %}?source={{ source_version.version_number }}&target={{ target_version.version_number }}" class="btn btn-sm btn-primary shadow-glow" target="_blank" style="background: #3A0F34; color: #fff; font-weight: 700; border-radius: 8px; padding: 0.5rem 1.25rem;">
+                <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Export Official PDF Report</span>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: Manual Mapping Correction -->
+<div class="modal-backdrop-custom" id="mappingModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 1050; align-items: center; justify-content: center; padding: 1.5rem;">
+    <div class="modal-dialog-custom" style="background: #DDE3E8; box-shadow: 10px 10px 25px #bec5cb, -10px -10px 25px #fcffff; border: 1px solid rgba(255,255,255,0.7); width: 100%; max-width: 540px; border-radius: 16px; overflow: visible; box-sizing: border-box;">
+        <div style="padding: 1.25rem 1.5rem; background: #3A0F34; color: #fff; display: flex; justify-content: space-between; align-items: center; border-radius: 16px 16px 0 0;">
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">Adjust Requirement Mapping</h3>
+            </div>
+            <button type="button" onclick="closeMappingModal()" style="border: none; background: transparent; color: #fff; cursor: pointer; padding: 4px;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <div style="padding: 1.5rem; box-sizing: border-box;">
+            <p style="font-size: 0.85rem; color: #64748B; margin-bottom: 1.15rem; line-height: 1.45;">
+                Correct AI automatic mapping between baseline and updated requirements. Overriding triggers recalculation of delta metrics and impact analysis.
+            </p>
+            <div class="form-group mb-3" style="width: 100%; max-width: 100%; box-sizing: border-box;">
+                <label style="font-size: 0.85rem; font-weight: 800; color: #1E293B; display: block; margin-bottom: 0.4rem;">
+                    Source Requirement ({{ source_version.version_label }})
+                </label>
+                <input type="text" id="modalSourceReqId" class="form-control" readonly style="background: #DDE3E8; box-shadow: inset 2px 2px 5px #bec5cb, inset -2px -2px 5px #fcffff; border: 1px solid rgba(255,255,255,0.6); color: #3A0F34; font-weight: 700; border-radius: 8px;">
+            </div>
+            <div class="form-group mb-4" style="width: 100%; max-width: 100%; box-sizing: border-box;">
+                <label style="font-size: 0.85rem; font-weight: 800; color: #1E293B; display: block; margin-bottom: 0.4rem;">
+                    Map to Target Requirement ({{ target_version.version_label }})
+                </label>
+                <select id="modalTargetReqId" class="form-select" style="width: 100%; max-width: 100%; box-sizing: border-box; text-overflow: ellipsis; overflow: hidden;">
+                    {% for item in target_reqs %}
+                        <option value="{{ item.id }}">{{ item.id }}: {{ item.title|truncatechars:45 }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px dashed #CBD5E1; padding-top: 1.25rem;">
+                <button type="button" class="btn btn-sm" style="background: #DDE3E8; box-shadow: 2px 2px 5px #bec5cb, -2px -2px 5px #fcffff; border: 1px solid rgba(255,255,255,0.7); font-weight: 700; color: #64748B; border-radius: 8px; padding: 0.45rem 1rem;" onclick="closeMappingModal()">Cancel</button>
+                <button type="button" class="btn btn-sm btn-primary shadow-glow" style="background: #3A0F34; color: #fff; font-weight: 700; border-radius: 8px; padding: 0.45rem 1.25rem;" onclick="submitMappingOverride()">
+                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Save Mapping</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterComparisonTable(changeType, btn) {
+    // Update active button - strictly one button active at a time
+    const filterGroup = document.getElementById('comparisonFilterGroup');
+    const buttons = filterGroup ? filterGroup.querySelectorAll('.neu-tab-btn') : document.querySelectorAll('.neu-tab-btn');
+    buttons.forEach(b => {
+        b.classList.remove('active');
+    });
+
+    if (btn) {
+        btn.classList.add('active');
+    }
+
+    // Filter table rows
+    const rows = document.querySelectorAll('.comp-row');
+    let visibleCount = 0;
+    rows.forEach(r => {
+        const rowChange = r.getAttribute('data-change');
+        if (changeType === 'all' || rowChange === changeType) {
+            r.style.display = '';
+            visibleCount++;
+        } else {
+            r.style.display = 'none';
+        }
+    });
+
+    const emptyFilterRow = document.getElementById('comparisonEmptyFilterRow');
+    if (emptyFilterRow) {
+        emptyFilterRow.style.display = (visibleCount === 0 && rows.length > 0) ? '' : 'none';
+    }
+}
+
+function openMappingModal(sourceId, targetId, title) {
+    document.getElementById('modalSourceReqId').value = sourceId;
+    const targetSelect = document.getElementById('modalTargetReqId');
+    if (targetSelect && targetId) {
+        targetSelect.value = targetId;
+    }
+    document.getElementById('mappingModal').style.display = 'flex';
+}
+
+function closeMappingModal() {
+    document.getElementById('mappingModal').style.display = 'none';
+}
+
+function submitMappingOverride() {
+    const sourceId = document.getElementById('modalSourceReqId').value;
+    const targetId = document.getElementById('modalTargetReqId').value;
+    
+    fetch("{% url 'api_update_mapping' project.id %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify({
+            source_version_id: "{{ source_version.id }}",
+            target_version_id: "{{ target_version.id }}",
+            source_req_id: sourceId,
+            target_req_id: targetId
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            window.location.reload();
+        } else {
+            alert("Error: " + (data.error || "Failed to update mapping"));
+        }
+    })
+    .catch(err => {
+        alert("Failed to submit mapping update");
+    });
+}
+</script>
+{% endblock %}

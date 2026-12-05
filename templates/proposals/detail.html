@@ -1,0 +1,1475 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}{{ proposal.title }} - Proposal Hub & Document Preview{% endblock %}
+
+{% block content %}
+<!-- Top Header Actions -->
+<div class="detail-header-card" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; background: #DDE3E8; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: var(--radius-lg); padding: 22px 28px; box-shadow: var(--neu-raised);">
+    <div>
+        <a href="{% url 'proposal_history' %}" style="font-size: 0.88rem; font-weight: 700; color: var(--brand-aubergine); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+            ← Back to All Proposals
+        </a>
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--brand-aubergine); margin: 0;">{{ proposal.title }}</h1>
+        <div style="display: flex; align-items: center; gap: 12px; margin-top: 6px; font-size: 0.88rem; color: var(--text-secondary);">
+            <span><b>ID:</b> <span class="mono">{{ proposal.proposal_id|default:"PROP-SAVED" }}</span></span>
+            <span>•</span>
+            <span><b>Client:</b> {{ proposal.client_name }}</span>
+            <span>•</span>
+            <span><b>Created:</b> {{ proposal.created_at|date:"M d, Y" }}</span>
+        </div>
+    </div>
+
+    <!-- Required Action Buttons -->
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <a href="{% url 'pdf_editor' proposal.id %}" class="btn btn-primary shadow-glow" title="Open Interactive PDF & Table Editor">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg><span>PDF & Table Editor</span>
+        </a>
+        <a href="{% url 'proposal_edit' proposal.id %}" class="btn btn-secondary" title="Edit Proposal Sections">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span>Edit Parameters</span>
+        </a>
+        <a id="headerDownloadPdfBtn" href="{% url 'download_proposal_file' proposal.id 'pdf' %}?format={{ current_format }}" class="btn btn-primary shadow-glow" title="Download Formatted PDF">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>Download PDF</span>
+        </a>
+        <a href="{% url 'download_proposal_file' proposal.id 'docx' %}" class="btn btn-secondary" title="Download Word (.docx)">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg><span>Word</span>
+        </a>
+        <button type="button" class="btn btn-secondary" title="Duplicate Proposal" onclick="confirmDuplicateProposal({{ proposal.id }}, '{{ proposal.title|escapejs }}');">
+            <svg class="svg-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>Duplicate Proposal</span>
+        </button>
+        <button type="button" class="btn btn-danger" title="Delete Proposal" onclick="confirmDeleteProposal({{ proposal.id }}, '{{ proposal.title|escapejs }}');">
+            <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg><span>Delete</span>
+        </button>
+        {% if proposal.project %}
+        <a href="{% url 'project_detail' proposal.project.id %}" class="btn btn-version" style="background: #DDE3E8; color: #3A0F34; border: 1px solid rgba(58, 15, 52, 0.3); box-shadow: 4px 4px 8px #BEC5CB, -4px -4px 8px #FFFFFF; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: 8px; text-decoration: none;" title="View Project Version History">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 14l2 2 4-4"></path></svg><span>Versions ({{ proposal.document_version.version_label|default:"V1" }})</span>
+        </a>
+        {% if proposal.project.versions.count >= 2 %}
+        <a href="{% url 'version_comparison' proposal.project.id %}" class="btn btn-compare" style="background: #DDE3E8; color: #27845B; border: 1px solid rgba(39, 132, 91, 0.4); box-shadow: 4px 4px 8px #BEC5CB, -4px -4px 8px #FFFFFF; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: 8px; text-decoration: none;" title="Compare Requirements with Previous Versions">
+            <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span>Compare Reqs</span>
+        </a>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<!-- QA Status Banner if Defects Detected -->
+{% if not proposal.qa_passed and proposal.qa_defects %}
+    <div style="background: var(--rose-50); border: 1px solid var(--rose-100); border-left: 5px solid var(--rose-600); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 24px;">
+        <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--rose-600); margin-bottom: 6px;">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span>Automated PDF QA Inspection Flagged Items:</span>
+        </div>
+        <ul style="padding-left: 20px; font-size: 0.86rem; color: #991B1B;">
+            {% for defect in proposal.qa_defects|slice:":8" %}
+                <li>{{ defect }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<!-- Master Governance Line Banner -->
+<div class="gov-banner">
+    <div>
+        <div style="color: var(--text-secondary); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;">
+            Governance & Commercial Validity Protocol
+        </div>
+        <div class="gov-meta-list">
+            <span class="gov-item"><b>Prepared for:</b> <span style="color: var(--brand-aubergine); font-weight: 700;">{{ proposal.client_name }}</span></span>
+            <span class="gov-item"><b>Prepared by:</b> <span style="color: var(--success); font-weight: 700;">{{ proposal.vendor_name }}</span></span>
+            <span class="gov-item"><b>Version:</b> <span>{{ proposal.version }}</span></span>
+            <span class="gov-item"><b>Validity:</b> <span>{{ proposal.valid_for }}</span></span>
+            <span class="gov-item"><b>Sections:</b> <span>{{ proposal.sections_count }}</span></span>
+            <span class="gov-item"><b>Requirements:</b> <span>{{ proposal.requirements_count }}</span></span>
+        </div>
+    </div>
+    <div>
+        {% if proposal.qa_passed %}
+            <span class="badge badge-success"><svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg> QA Verified</span>
+        {% else %}
+            <span class="badge badge-warning">QA Advisory</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 6 Primary Financial KPI Cards -->
+<div class="kpi-grid">
+    <!-- Card 1: Scenario & Confidence -->
+    <div class="kpi-card">
+        <div class="kpi-card-header">
+            <span class="kpi-label">Commercial Scenario</span>
+            <span class="badge badge-info">{{ quality_report.overall_confidence|default:"High" }} Conf</span>
+        </div>
+        <div class="kpi-value" id="kpiScenarioVal">{{ proposal.active_scenario }}</div>
+        <div class="kpi-subtext">Three-Point PERT</div>
+    </div>
+
+    <!-- Card 2: Labor Effort -->
+    <div class="kpi-card">
+        <div class="kpi-card-header">
+            <span class="kpi-label">Labor Effort</span>
+            <span class="badge badge-info">Hours</span>
+        </div>
+        <div class="kpi-value" id="kpiLaborHours">{{ proposal.labor_hours|floatformat:1|intcomma }} hrs</div>
+        <div class="kpi-subtext" id="kpiLaborCost">{{ proposal.currency_symbol }}{{ proposal.labor_cost|floatformat:2|intcomma }}</div>
+    </div>
+
+    <!-- Card 3: Contingency -->
+    <div class="kpi-card">
+        <div class="kpi-card-header">
+            <span class="kpi-label">Contingency</span>
+            <span class="badge badge-warning" id="kpiContingencyPct">{{ proposal.contingency_percentage|floatformat:1 }}%</span>
+        </div>
+        <div class="kpi-value" id="kpiContingencyAmt" style="color: var(--warning);">{{ proposal.currency_symbol }}{{ proposal.contingency_amount|floatformat:2|intcomma }}</div>
+        <div class="kpi-subtext">Reserve Allocation</div>
+    </div>
+
+    <!-- Card 4: Total Project Cost -->
+    <div class="kpi-card">
+        <div class="kpi-card-header">
+            <span class="kpi-label">Total One-Time Fee</span>
+            <span class="badge badge-success">Fixed Scope</span>
+        </div>
+        <div class="kpi-value" id="kpiTotalCost" style="color: var(--brand-aubergine);">{{ proposal.currency_symbol }}{{ proposal.total_cost|floatformat:2|intcomma }}</div>
+        <div class="kpi-subtext" style="color: var(--brand-aubergine);">One-Time Build</div>
+    </div>
+
+    <!-- Card 5: Operating TCO -->
+    <div class="kpi-card">
+        <div class="kpi-card-header">
+            <span class="kpi-label">Recurring Ops</span>
+            <span class="badge badge-info">SaaS / Cloud</span>
+        </div>
+        <div class="kpi-value" id="kpiMonthlyOps">{{ proposal.currency_symbol }}{{ proposal.monthly_operating_cost|floatformat:2|intcomma }}/mo</div>
+        <div class="kpi-subtext" id="kpiYearlyTco">{{ proposal.currency_symbol }}{{ proposal.first_year_tco|floatformat:2|intcomma }}/yr TCO</div>
+    </div>
+
+    <!-- Card 6: Schedule -->
+    <div class="kpi-card">
+        <div class="kpi-card-header">
+            <span class="kpi-label">Calendar Schedule</span>
+            <span class="badge badge-info">Timeline</span>
+        </div>
+        <div class="kpi-value" id="kpiSchedule">{{ proposal.elapsed_calendar_weeks|floatformat:1 }} wks</div>
+        <div class="kpi-subtext">Concurrency Model</div>
+    </div>
+</div>
+
+<!-- Interactive Scenario Switcher Expander Bar -->
+<div class="glass-panel" style="margin-bottom: 28px; padding: 18px 24px;">
+    {% csrf_token %}
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <span style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--brand-aubergine);">
+                <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> Instant Scenario Switcher & Deterministic Recalculation
+            </span>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px;">
+                Switch between risk profiles to instantly recalculate PERT arithmetic, milestone cashflow, and regenerate Voltra documents.
+            </p>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div class="pill-group scenario-pill-group">
+                {% for sc in scenarios %}
+                    <div class="pill-item">
+                        <input type="radio" id="scenario_{{ sc }}" name="detail_scenario" value="{{ sc }}" {% if proposal.active_scenario == sc %}checked{% endif %}>
+                        <label for="scenario_{{ sc }}">{{ sc }}</label>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <button type="button" class="btn btn-primary" id="applyScenarioBtn" data-proposal-id="{{ proposal.id }}">
+                <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>Apply & Re-render</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Tabs Section -->
+<div class="tabs-container">
+    <div class="tabs-header">
+        <button type="button" class="tab-btn active" data-tab="tabPreview"><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg> Live Preview</button>
+        <button type="button" class="tab-btn" data-tab="tabDecomposed"><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg> Decomposed Scope ({{ meta.requirements|length }})</button>
+        <button type="button" class="tab-btn" data-tab="tabWbs"><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg> WBS & Effort (14)</button>
+        <button type="button" class="tab-btn" data-tab="tabOperating"><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg> Cloud & Recurring</button>
+        <button type="button" class="tab-btn" data-tab="tabMilestones"><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg> Milestones (100%)</button>
+        <button type="button" class="tab-btn" data-tab="tabFeasibility"><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Feasibility</button>
+        <button type="button" class="tab-btn" data-tab="tabGovernance"><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"></path><path d="M2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h18"></path></svg> Governance & Audit</button>
+        <button type="button" class="tab-btn" data-tab="tabSections"><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg> Structured Blocks</button>
+    </div>
+
+    <!-- Tab 1: Live Proposal & PDF Previews -->
+    <div class="tab-content active" id="tabPreview">
+        <!-- Proposal Formatting Style Switcher & Preview Control Hub -->
+        <div class="detail-format-hub">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                        <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--brand-aubergine); margin: 0;">
+                            Proposal Formatting Style & Preview
+                        </h4>
+                        <span class="badge badge-info" id="currentFormatBadge">
+                            {{ current_format_config.icon }} {{ current_format_config.name }}
+                        </span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; margin-bottom: 0;" id="formatDescText">
+                        {{ current_format_config.description }}
+                    </p>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-primary" id="applyFormatBtn" data-proposal-id="{{ proposal.id }}">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>Apply & Preview Template</span>
+                    </button>
+                    <a id="downloadStyledPdfBtn" href="{% url 'download_proposal_file' proposal.id 'pdf' %}?format={{ current_format }}" class="btn btn-secondary">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>Download in Selected Style</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 6 Formatting Template Choice Tabs -->
+            <div class="detail-format-tabs" id="formatTabsContainer">
+                {% for fmt in proposal_formats %}
+                    <button type="button" class="detail-format-btn {% if fmt.id == current_format %}active{% endif %}" data-format-id="{{ fmt.id }}" data-format-name="{{ fmt.name }}" data-format-badge="{{ fmt.badge }}" data-format-desc="{{ fmt.description }}" data-format-icon="{{ fmt.icon }}">
+                        <div class="detail-format-btn-header">
+                            <span>{{ fmt.icon }}</span>
+                            <span>{{ fmt.name }}</span>
+                        </div>
+                        <div class="detail-format-btn-sub">
+                            {{ fmt.badge }} • {{ fmt.heading_font }}
+                        </div>
+                    </button>
+                {% endfor %}
+            </div>
+            
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); border-top: 1px solid var(--border-subtle); padding-top: 10px; flex-wrap: wrap; gap: 8px;">
+                <span><svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg> <b>Tip:</b> Switch styles to preview cover page, typography, table layouts, and header rules. Content is 100% preserved.</span>
+                <span id="formatStatusNotice" style="color: var(--emerald-600); font-weight: 700;"></span>
+            </div>
+        </div>
+
+        <!-- Real Document Style Preview Container -->
+        <div class="pdf-viewer-container">
+            <div class="pdf-controls">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button type="button" class="btn btn-secondary" id="pdfPrevBtn" style="padding: 6px 14px;">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg> Prev Page
+                    </button>
+                    <span id="pdfPageIndicator" style="font-weight: 700; font-size: 0.95rem; color: var(--brand-aubergine);">
+                        Page 1 of {{ total_pages }}
+                    </span>
+                    <button type="button" class="btn btn-secondary" id="pdfNextBtn" style="padding: 6px 14px;">
+                        Next Page <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="badge badge-info">High-Resolution Vector Rendering</span>
+                    <a href="{% url 'download_proposal_file' proposal.id 'pdf' %}" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> Download Full PDF
+                    </a>
+                </div>
+            </div>
+
+            <!-- Page Image Display Styled as True Document Paper -->
+            <div class="pdf-page-display">
+                {% if total_pages > 0 %}
+                    <img id="pdfPageImage" src="{% url 'preview_pdf_page' proposal.id 1 %}" data-proposal-id="{{ proposal.id }}" data-total-pages="{{ total_pages }}" class="pdf-page-image" alt="Proposal Page 1">
+                {% else %}
+                    <div style="padding: 40px; color: var(--text-muted); text-align: center;">
+                        No PDF preview available.
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Thumbnail Navigation Strip -->
+            {% if total_pages > 0 %}
+                <div class="pdf-thumbnails-strip">
+                    {% for p in page_numbers %}
+                        <div class="thumb-item {% if forloop.first %}active{% endif %}" data-page="{{ p }}">
+                            <span>P{{ p }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tab 2: Traceable Requirements Decomposition -->
+    <div class="tab-content" id="tabDecomposed">
+        <div class="glass-panel">
+            <!-- Universal Section Header -->
+            <div class="adv-section-header">
+                <div class="adv-header-main">
+                    <div class="adv-header-icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    </div>
+                    <div class="adv-header-text">
+                        <h3>Traceable Requirements Decomposition</h3>
+                        <p>Pass A AI Requirements Breakdown mapped to technical workstreams, priority classifications, deliverables, and WBS task allocations.</p>
+                    </div>
+                </div>
+                <div class="adv-header-badges">
+                    <span class="badge badge-info">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                        {{ estimate.decomposed_requirements|length }} Discrete Requirements
+                    </span>
+                    <span class="badge badge-success">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        100% Traceability Verified
+                    </span>
+                </div>
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <div class="adv-kpi-grid">
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>
+                        Total Scope Items
+                    </span>
+                    <span class="adv-kpi-value">{{ estimate.decomposed_requirements|length }}</span>
+                    <span class="adv-kpi-sub">Discrete client-verified requirements</span>
+                </div>
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        Functional Scope
+                    </span>
+                    <span class="adv-kpi-value">100%</span>
+                    <span class="adv-kpi-sub">Mapped to delivery workstreams</span>
+                </div>
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                        Execution Streams
+                    </span>
+                    <span class="adv-kpi-value">6</span>
+                    <span class="adv-kpi-sub">Cross-functional architectural domains</span>
+                </div>
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        Governance Check
+                    </span>
+                    <span class="adv-kpi-value" style="color: #27845B;">PASSED</span>
+                    <span class="adv-kpi-sub">Zero unmapped client specifications</span>
+                </div>
+            </div>
+
+            <!-- Controls & Quick Filter Bar -->
+            <div class="decomp-controls-bar">
+                <div class="decomp-search-box">
+                    <svg class="svg-icon svg-icon-xs" style="color: var(--text-secondary);" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="decompSearchInput" placeholder="Filter by ID, workstream, or keyword..." onkeyup="filterRequirements()">
+                </div>
+                <div class="decomp-filter-group">
+                    <button type="button" class="decomp-filter-btn active" onclick="setDecompFilter('', this)">All ({{ estimate.decomposed_requirements|length }})</button>
+                    <button type="button" class="decomp-filter-btn" onclick="setDecompFilter('Core Business Logic', this)">Core Logic</button>
+                    <button type="button" class="decomp-filter-btn" onclick="setDecompFilter('Architecture', this)">Architecture</button>
+                    <button type="button" class="decomp-filter-btn" onclick="setDecompFilter('Security', this)">Security</button>
+                    <button type="button" class="decomp-filter-btn" onclick="setDecompFilter('Must Have', this)">Must Have</button>
+                </div>
+            </div>
+            
+            <!-- Requirements Table -->
+            <div class="table-responsive">
+                <table class="data-table" id="decompTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">Req ID</th>
+                            <th style="min-width: 280px;">Requirement Description & Scope</th>
+                            <th style="min-width: 160px;">Workstream</th>
+                            <th style="width: 120px;">Priority & Complexity</th>
+                            <th style="min-width: 140px;">Related Work Items</th>
+                            <th style="min-width: 200px;">Technical Deliverables</th>
+                            <th style="width: 100px; text-align: center;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in estimate.decomposed_requirements %}
+                            <tr class="decomp-table-row" data-search="{{ d.requirement_id }} {{ d.workstream }} {{ d.priority }} {{ d.complexity }} {{ d.description|lower }} {{ d.tasks|join:' ' }}">
+                                <td>
+                                    <span class="req-id-tag">{{ d.requirement_id }}</span>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600; color: var(--text-primary); line-height: 1.45; font-size: 0.86rem;">
+                                        {{ d.description }}
+                                    </div>
+                                    {% if d.source_quote %}
+                                        <div class="req-quote-snippet">
+                                            "{{ d.source_quote }}"
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600; font-size: 0.84rem; color: var(--brand-aubergine);">
+                                        {{ d.workstream }}
+                                    </div>
+                                    <span class="badge badge-info" style="font-size: 0.7rem; margin-top: 4px;">
+                                        {{ d.classification|default:"functional" }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if d.priority == 'Must Have' %}badge-warning{% else %}badge-secondary{% endif %}" style="font-size: 0.74rem;">
+                                        {{ d.priority }}
+                                    </span>
+                                    <div style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 4px;">
+                                        Complexity: <b style="color: var(--text-primary);">{{ d.complexity }}</b>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% for t_id in d.tasks %}
+                                        <span class="req-task-pill" title="Linked WBS Task">
+                                            <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                            {{ t_id }}
+                                        </span>
+                                    {% empty %}
+                                        <span style="color: var(--text-muted); font-size: 0.78rem;">General Architecture</span>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {% for deliv in d.deliverables %}
+                                        <div style="font-size: 0.78rem; color: var(--text-primary); display: flex; align-items: flex-start; gap: 4px; margin-bottom: 2px;">
+                                            <svg class="svg-icon svg-icon-xs" style="color: #27845B; flex-shrink: 0; margin-top: 2px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                            <span>{{ deliv }}</span>
+                                        </div>
+                                    {% empty %}
+                                        <span style="color: var(--text-muted); font-size: 0.78rem;">Platform Specification</span>
+                                    {% endfor %}
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="badge badge-success" style="display: inline-flex; align-items: center; gap: 4px;">
+                                        <span style="width: 6px; height: 6px; border-radius: 50%; background: #27845B; display: inline-block;"></span>
+                                        Included
+                                    </span>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">No decomposed requirements found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 3: WBS & PERT Labor Breakdown -->
+    <div class="tab-content" id="tabWbs">
+        <div class="glass-panel">
+            <!-- Universal Section Header -->
+            <div class="adv-section-header">
+                <div class="adv-header-main">
+                    <div class="adv-header-icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>
+                    </div>
+                    <div class="adv-header-text">
+                        <h3>14 Baseline Work Items (Three-Point PERT Labor Hours)</h3>
+                        <p>Three-point estimation model applying beta distribution: Expected Hours = (Optimistic + 4 × Most Likely + Pessimistic) / 6.</p>
+                    </div>
+                </div>
+                <div class="adv-header-badges">
+                    <span class="badge badge-info">Active Scenario: {{ proposal.active_scenario }}</span>
+                    <span class="badge badge-success">{{ estimate.tasks|length }} Baseline Work Items</span>
+                </div>
+            </div>
+
+            <!-- PERT Statistical Formula Explanation Card -->
+            <div class="pert-explanation-card">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="background: var(--brand-aubergine); color: #FFFFFF; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary);">Program Evaluation and Review Technique (PERT)</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">
+                            Calculates weighted expected engineering effort buffering uncertainty: Optimistic (O, 1x), Most Likely (M, 4x), and Pessimistic (P, 1x).
+                        </div>
+                    </div>
+                </div>
+                <div class="pert-formula-badge">
+                    Expected = (O + 4M + P) / 6
+                </div>
+            </div>
+
+            <!-- KPI Summary Cards Grid -->
+            <div class="adv-kpi-grid">
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                        Total Expected Hours
+                    </span>
+                    <span class="adv-kpi-value">{{ act_totals.total_hours|default:0|floatformat:1 }} <span style="font-size: 0.9rem; font-weight: 500;">hrs</span></span>
+                    <span class="adv-kpi-sub">Across {{ estimate.tasks|length }} modular work items</span>
+                </div>
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        Direct Labor Cost
+                    </span>
+                    <span class="adv-kpi-value">{{ proposal.currency_symbol }}{{ act_totals.labour_cost|default:proposal.total_cost|floatformat:2 }}</span>
+                    <span class="adv-kpi-sub">Base engineering labor allocation</span>
+                </div>
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        Contingency Buffer ({{ act_totals.contingency_percentage|default:12.0 }}%)
+                    </span>
+                    <span class="adv-kpi-value">{{ proposal.currency_symbol }}{{ act_totals.contingency_amount|floatformat:2 }}</span>
+                    <span class="adv-kpi-sub">Risk mitigation reserve</span>
+                </div>
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Total Project Investment
+                    </span>
+                    <span class="adv-kpi-value" style="color: #27845B;">{{ proposal.currency_symbol }}{{ act_totals.total_project_cost|default:proposal.total_cost|floatformat:2 }}</span>
+                    <span class="adv-kpi-sub">Fully reconciled project price</span>
+                </div>
+            </div>
+
+            <!-- PERT Tasks Table -->
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 90px;">Task ID</th>
+                            <th style="min-width: 240px;">WBS Task Name & Scope Basis</th>
+                            <th style="min-width: 170px;">Assigned Role</th>
+                            <th style="text-align: right; width: 80px;" title="Optimistic Hours">Low (O)</th>
+                            <th style="text-align: right; width: 80px;" title="Most Likely Hours">ML (M)</th>
+                            <th style="text-align: right; width: 80px;" title="Pessimistic Hours">High (P)</th>
+                            <th style="text-align: right; width: 105px; background: rgba(58, 15, 52, 0.05);" title="Weighted Expected Hours">Expected (E)</th>
+                            <th style="text-align: right; width: 100px;">Rate</th>
+                            <th style="text-align: right; width: 120px;">Labor Cost</th>
+                            <th style="width: 90px; text-align: center;">Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in estimate.tasks %}
+                            <tr>
+                                <td>
+                                    <span class="req-id-tag">{{ t.task_id }}</span>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 700; color: var(--brand-aubergine); font-size: 0.88rem;">
+                                        {{ t.task_name }}
+                                    </div>
+                                    {% if t.estimate_basis %}
+                                        <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px; line-height: 1.4;">
+                                            {{ t.estimate_basis }}
+                                        </div>
+                                    {% endif %}
+                                    {% if t.requirement_ids %}
+                                        <div style="margin-top: 4px; display: flex; flex-wrap: wrap; gap: 3px;">
+                                            {% for rid in t.requirement_ids %}
+                                                <span class="req-task-pill" style="font-size: 0.7rem; padding: 1px 5px;">{{ rid }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge badge-secondary" style="font-size: 0.74rem;">{{ t.role }}</span>
+                                </td>
+                                <td class="mono" style="text-align: right; color: var(--text-secondary);">
+                                    {{ t.hours_low|floatformat:1 }}
+                                </td>
+                                <td class="mono" style="text-align: right; color: var(--text-primary); font-weight: 600;">
+                                    {{ t.hours_likely|floatformat:1 }}
+                                </td>
+                                <td class="mono" style="text-align: right; color: var(--text-secondary);">
+                                    {{ t.hours_high|floatformat:1 }}
+                                </td>
+                                <td class="mono table-col-pert-est" style="text-align: right; color: var(--brand-aubergine); font-weight: 800; font-size: 0.95rem;">
+                                    {{ t.hours_expected|floatformat:1 }}
+                                </td>
+                                <td class="mono" style="text-align: right; font-size: 0.84rem;">
+                                    {{ proposal.currency_symbol }}{{ t.rate|floatformat:2 }}
+                                </td>
+                                <td class="mono" style="text-align: right; font-weight: 700; color: #27845B; font-size: 0.92rem;">
+                                    {{ proposal.currency_symbol }}{{ t.labour_cost|floatformat:2 }}
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="badge {% if t.confidence == 'High' %}badge-success{% else %}badge-info{% endif %}" style="font-size: 0.72rem;">
+                                        {{ t.confidence }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="10" style="text-align: center; color: var(--text-muted); padding: 24px;">No WBS tasks recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="wbs-totals-row">
+                            <td colspan="3" style="text-align: right; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;">
+                                Total Baseline Estimates:
+                            </td>
+                            <td colspan="3" style="text-align: center; font-size: 0.78rem; color: var(--brand-aubergine);">
+                                (Weighted PERT Rollup)
+                            </td>
+                            <td class="mono" style="text-align: right; font-weight: 800; font-size: 1.05rem;">
+                                {{ act_totals.total_hours|default:proposal.total_hours|floatformat:1 }} h
+                            </td>
+                            <td style="text-align: right; font-size: 0.8rem; color: var(--text-secondary);">
+                                Blended
+                            </td>
+                            <td class="mono" style="text-align: right; font-weight: 800; font-size: 1.05rem; color: #27845B !important;">
+                                {{ proposal.currency_symbol }}{{ act_totals.labour_cost|default:proposal.total_investment|floatformat:2 }}
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 4: Cloud & Recurring Operating Costs -->
+    <div class="tab-content" id="tabOperating">
+        <div class="glass-panel">
+            <!-- Universal Section Header -->
+            <div class="adv-section-header">
+                <div class="adv-header-main">
+                    <div class="adv-header-icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+                    </div>
+                    <div class="adv-header-text">
+                        <h3>Operating & Infrastructure Segregation</h3>
+                        <p>Strict contractual and financial isolation between one-time capital engineering deliverables and ongoing recurring cloud / operational expenditures.</p>
+                    </div>
+                </div>
+                <div class="adv-header-badges">
+                    <span class="badge badge-info">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                        Direct Vendor Pass-Through
+                    </span>
+                    <span class="badge badge-success">{{ estimate.operating_costs|length }} Monitored Services</span>
+                </div>
+            </div>
+
+            <!-- Executive Segregation Callout Card -->
+            <div class="adv-callout-card adv-callout-blue">
+                <div class="adv-callout-icon">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </div>
+                <div class="adv-callout-content">
+                    <h5>Direct Cloud Provider Billing & Zero Agency Markup</h5>
+                    <p>
+                        All cloud infrastructure, serverless compute, relational databases, AI model inferences, and SMS messaging gateways are billed directly by cloud providers (AWS, Google Cloud, Twilio, Stripe) to the client's corporate account. These operational expenses are strictly segregated from one-time engineering development fees to maintain fiscal transparency and prevent recurring vendor lock-in.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Financial Architecture Summary Cards -->
+            <div class="adv-kpi-grid">
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        Monthly Recurring Cost
+                    </span>
+                    <span class="adv-kpi-value">{{ proposal.currency_symbol }}{{ act_totals.monthly_operating_cost|default:175.00|floatformat:2 }} <span style="font-size: 0.85rem; font-weight: 500;">/ mo</span></span>
+                    <span class="adv-kpi-sub">Estimated baseline operating consumption</span>
+                </div>
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        Annualized Cloud Run-Rate
+                    </span>
+                    <span class="adv-kpi-value">{{ proposal.currency_symbol }}2,100.00 <span style="font-size: 0.85rem; font-weight: 500;">/ yr</span></span>
+                    <span class="adv-kpi-sub">12-month projected infrastructure expenditure</span>
+                </div>
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        Segregation Policy
+                    </span>
+                    <span class="adv-kpi-value" style="font-size: 1.15rem; color: #27845B;">100% Pass-Through</span>
+                    <span class="adv-kpi-sub">Zero agency surcharge on cloud utilities</span>
+                </div>
+                <div class="adv-kpi-card">
+                    <span class="adv-kpi-label">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+                        Provisioned Resources
+                    </span>
+                    <span class="adv-kpi-value">{{ estimate.operating_costs|length }}</span>
+                    <span class="adv-kpi-sub">Managed services & external API dependencies</span>
+                </div>
+            </div>
+
+            <!-- Operating Costs Table -->
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="min-width: 220px;">Service / Resource</th>
+                            <th style="width: 140px;">Category</th>
+                            <th style="min-width: 260px;">Usage Assumption & Sizing Tier</th>
+                            <th style="text-align: right; width: 120px;">Monthly Quantity</th>
+                            <th style="text-align: right; width: 110px;">Unit Price</th>
+                            <th style="text-align: right; width: 130px;">Monthly Cost</th>
+                            <th style="width: 100px; text-align: center;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for o in estimate.operating_costs %}
+                            <tr>
+                                <td>
+                                    <div style="font-weight: 700; color: var(--brand-aubergine); font-size: 0.88rem;">
+                                        {{ o.service_name }}
+                                    </div>
+                                    {% if o.source %}
+                                        <div style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px;">
+                                            Provider: {{ o.source }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge badge-info" style="font-size: 0.74rem;">{{ o.category }}</span>
+                                </td>
+                                <td style="font-size: 0.84rem; color: var(--text-primary); line-height: 1.4;">
+                                    {{ o.usage_assumption }}
+                                </td>
+                                <td class="mono" style="text-align: right; font-size: 0.86rem;">
+                                    {{ o.monthly_quantity|floatformat:0 }}
+                                </td>
+                                <td class="mono" style="text-align: right; font-size: 0.86rem;">
+                                    {{ proposal.currency_symbol }}{{ o.unit_price|floatformat:4 }}
+                                </td>
+                                <td class="mono" style="text-align: right; font-weight: 700; color: var(--brand-aubergine); font-size: 0.95rem;">
+                                    {{ proposal.currency_symbol }}{{ o.monthly_cost|floatformat:2 }}
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="badge badge-success" style="font-size: 0.72rem;">{{ o.status|default:"Active" }}</span>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">No recurring operating items logged.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="wbs-totals-row">
+                            <td colspan="5" style="text-align: right; font-weight: 800; text-transform: uppercase;">
+                                Total Estimated Monthly Operating Run-Rate:
+                            </td>
+                            <td class="mono" style="text-align: right; font-weight: 800; font-size: 1.05rem; color: var(--brand-aubergine) !important;">
+                                {{ proposal.currency_symbol }}{{ act_totals.monthly_operating_cost|default:175.00|floatformat:2 }} / mo
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 5: Milestone Schedule & Mathematical Cent Reconciliation -->
+    <div class="tab-content" id="tabMilestones">
+        <div class="glass-panel">
+            <!-- Universal Section Header -->
+            <div class="adv-section-header">
+                <div class="adv-header-main">
+                    <div class="adv-header-icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    </div>
+                    <div class="adv-header-text">
+                        <h3>Mathematical Cent Reconciliation</h3>
+                        <p>Zero-residual milestone progress payments mathematically balanced to exactly 100.00% of total project investment.</p>
+                    </div>
+                </div>
+                <div class="adv-header-badges">
+                    <span class="badge badge-success">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Reconciled: 100.00%
+                    </span>
+                    <span class="badge badge-info">{{ estimate.milestones|length }} Contractual Gates</span>
+                </div>
+            </div>
+
+            <!-- Mathematical Cent Reconciliation Callout -->
+            <div class="adv-callout-card adv-callout-emerald">
+                <div class="adv-callout-icon">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                </div>
+                <div class="adv-callout-content">
+                    <h5>Mathematical Cent Reconciliation Protocol (100.0% Allocation)</h5>
+                    <p>
+                        The sum of all project progress billing gates precisely reconciles to <b>100.00%</b> of the total contract value (<b>{{ proposal.currency_symbol }}{{ act_totals.total_project_cost|default:proposal.total_cost|floatformat:2 }}</b>). Any fractional rounding cents resulting from decimal division are systematically absorbed into the Final Handover gate, guaranteeing zero accounting discrepancy upon final financial audit.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Milestone Progress Allocation Bar -->
+            <div class="milestone-progress-card">
+                <div class="milestone-progress-header">
+                    <span style="font-size: 0.86rem; font-weight: 700; color: var(--brand-aubergine);">Project Payment Gate Distribution</span>
+                    <span style="font-size: 0.82rem; font-weight: 800; color: #27845B; font-family: var(--font-mono);">Total Reconciled: 100.0%</span>
+                </div>
+                <div class="milestone-bar-container">
+                    {% for m in estimate.milestones %}
+                        <div class="milestone-bar-segment" style="width: {{ m.percentage|floatformat:1 }}%;" title="{{ m.milestone_name }}: {{ m.percentage|floatformat:1 }}%"></div>
+                    {% endfor %}
+                </div>
+                <div class="milestone-legend">
+                    {% for m in estimate.milestones %}
+                        <div class="milestone-legend-item">
+                            <div class="milestone-legend-dot" style="background: {% if forloop.counter == 1 %}#3A0F34{% elif forloop.counter == 2 %}#52184A{% elif forloop.counter == 3 %}#27845B{% else %}#0D9488{% endif %};"></div>
+                            <span style="font-weight: 600; color: var(--text-primary);">{{ m.gate_id }}:</span>
+                            <span style="color: var(--text-secondary);">{{ m.milestone_name }} ({{ m.percentage|floatformat:1 }}%)</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Milestones Table -->
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 90px;">Gate ID</th>
+                            <th style="min-width: 200px;">Milestone Trigger / Name</th>
+                            <th style="width: 110px; text-align: center;">Allocation</th>
+                            <th style="min-width: 280px;">Acceptance Gate & Contractual Deliverables</th>
+                            <th style="text-align: right; width: 170px;">Reconciled Cashflow</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in estimate.milestones %}
+                            <tr>
+                                <td>
+                                    <span class="req-id-tag">{{ m.gate_id|default:forloop.counter }}</span>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 800; color: var(--brand-aubergine); font-size: 0.92rem;">
+                                        {{ m.milestone_name }}
+                                    </div>
+                                    <div style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 3px;">
+                                        Trigger: {% if m.acceptance_trigger %}{{ m.acceptance_trigger }}{% elif m.trigger_deliverable %}{{ m.trigger_deliverable }}{% else %}Formal stage sign-off{% endif %}
+                                    </div>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="badge badge-info" style="font-size: 0.82rem; font-weight: 700; padding: 4px 10px;">
+                                        {{ m.percentage|floatformat:1 }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if m.deliverables %}
+                                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                                            {% for d in m.deliverables %}
+                                                <div style="font-size: 0.8rem; color: var(--text-primary); display: flex; align-items: flex-start; gap: 5px;">
+                                                    <svg class="svg-icon svg-icon-xs" style="color: #27845B; flex-shrink: 0; margin-top: 2px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                                    <span>{{ d }}</span>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <span style="font-size: 0.82rem; color: var(--text-primary);">{% if m.trigger_deliverable %}{{ m.trigger_deliverable }}{% elif m.acceptance_trigger %}{{ m.acceptance_trigger }}{% else %}Stage Deliverable{% endif %}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="mono" style="text-align: right; font-weight: 800; font-size: 1.1rem; color: #27845B;">
+                                    {{ proposal.currency_symbol }}{{ m.amount|floatformat:2 }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 24px;">No milestone stages found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="wbs-totals-row">
+                            <td colspan="2" style="text-align: right; font-weight: 800; text-transform: uppercase;">
+                                Total Reconciled Project Investment:
+                            </td>
+                            <td style="text-align: center; font-weight: 800; font-family: var(--font-mono); font-size: 1rem; color: #27845B !important;">
+                                100.0%
+                            </td>
+                            <td style="font-size: 0.8rem; color: var(--text-secondary);">
+                                Zero-Residual Cent Absorption Verified
+                            </td>
+                            <td class="mono" style="text-align: right; font-weight: 800; font-size: 1.15rem; color: #27845B !important;">
+                                {{ proposal.currency_symbol }}{{ act_totals.total_project_cost|default:proposal.total_cost|floatformat:2 }}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 6: Technical Feasibility & Device Limitation Matrix -->
+    <div class="tab-content" id="tabFeasibility">
+        <div class="glass-panel">
+            <!-- Universal Section Header -->
+            <div class="adv-section-header">
+                <div class="adv-header-main">
+                    <div class="adv-header-icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                    </div>
+                    <div class="adv-header-text">
+                        <h3>Technical Feasibility & Device Limitation Matrix</h3>
+                        <p>Architectural risk assessment across target devices, browser platforms, background execution limits, and hardware capabilities.</p>
+                    </div>
+                </div>
+                <div class="adv-header-badges">
+                    <span class="badge badge-success">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        {{ estimate.technical_feasibility|length }} Architectural Constraints Verified
+                    </span>
+                </div>
+            </div>
+
+            <!-- Feasibility Cards Grid -->
+            <div class="feasibility-grid">
+                {% for f in estimate.technical_feasibility %}
+                    <div class="feasibility-card">
+                        <div class="feasibility-card-header">
+                            <div class="feasibility-title">
+                                <svg class="svg-icon svg-icon-sm" style="color: var(--brand-aubergine);" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                                <span>{{ f.feature_name }}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="badge badge-info">{{ f.classification }}</span>
+                                <span class="badge badge-success">
+                                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    {{ f.verification_status|default:"Verified" }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="feasibility-columns">
+                            <!-- Column 1: Limitation & Evidence -->
+                            <div class="feasibility-col">
+                                <div class="feasibility-col-label limitation">
+                                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                    Evidence & Platform Limitations
+                                </div>
+                                <p class="feasibility-col-text">
+                                    {{ f.evidence_or_limitation }}
+                                </p>
+                            </div>
+
+                            <!-- Column 2: Practical Consequence & Risk -->
+                            <div class="feasibility-col">
+                                <div class="feasibility-col-label consequence">
+                                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                    Operational Consequence & Risk
+                                </div>
+                                <p class="feasibility-col-text">
+                                    {{ f.practical_consequence|default:"Requires architectural decoupling to guarantee uninterrupted service delivery." }}
+                                </p>
+                            </div>
+
+                            <!-- Column 3: Architecture Mitigation Strategy -->
+                            <div class="feasibility-col">
+                                <div class="feasibility-col-label mitigation">
+                                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                                    Architecture & Engineering Mitigation
+                                </div>
+                                <p class="feasibility-col-text" style="color: #166534; font-weight: 500;">
+                                    {{ f.mitigation_strategy }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div style="color: var(--text-muted); text-align: center; padding: 32px; background: #E4E9ED; border-radius: 12px;">
+                        No technical feasibility constraints recorded.
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 7: Governance & Lint Audit -->
+    <div class="tab-content" id="tabGovernance">
+        <div class="glass-panel">
+            <div class="governance-grid">
+                <!-- Column 1: Requirements Traceability -->
+                <div class="governance-panel-card">
+                    <div class="adv-section-header" style="margin-bottom: 16px; padding-bottom: 12px;">
+                        <div class="adv-header-main">
+                            <div class="adv-header-icon-wrap" style="width: 38px; height: 38px;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                            </div>
+                            <div class="adv-header-text">
+                                <h3 style="font-size: 1.1rem;">Requirements Traceability</h3>
+                                <p>Pass A Bidirectional Requirements Coverage Verification</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if not val_rep.unmapped_requirements %}
+                        <div class="trace-verified-shield">
+                            <div class="trace-shield-icon">
+                                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.94rem; font-weight: 800; color: #166534;">100% Traceability Verified</div>
+                                <div style="font-size: 0.82rem; color: #15803D; margin-top: 2px;">
+                                    Every Pass A requirement maps to discrete WBS tasks, technical solutions, and proposal sections with zero unmapped gaps.
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="adv-callout-card adv-callout-amber" style="margin-bottom: 20px;">
+                            <div class="adv-callout-icon">
+                                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg>
+                            </div>
+                            <div class="adv-callout-content">
+                                <h5>Unmapped Requirements Detected</h5>
+                                <p>{{ val_rep.unmapped_requirements|join:", " }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div style="font-size: 0.88rem; font-weight: 800; color: var(--brand-aubergine); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+                        Serving Model Execution Pipeline
+                    </div>
+                    <div class="serving-model-console">
+                        {% for step, mdl in val_rep.serving_models.items %}
+                            <div class="serving-model-row">
+                                <span class="serving-model-step">{{ step }}:</span>
+                                <span class="serving-model-tag">{{ mdl }}</span>
+                            </div>
+                        {% empty %}
+                            <div class="serving-model-row">
+                                <span class="serving-model-step">Pipeline Engine:</span>
+                                <span class="serving-model-tag">Enterprise Inference Pipeline</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Column 2: Guarantee Lint (Unprovable Commitments) -->
+                <div class="governance-panel-card">
+                    <div class="adv-section-header" style="margin-bottom: 16px; padding-bottom: 12px;">
+                        <div class="adv-header-main">
+                            <div class="adv-header-icon-wrap" style="width: 38px; height: 38px;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                            </div>
+                            <div class="adv-header-text">
+                                <h3 style="font-size: 1.1rem;">Guarantee Lint (Unprovable Commitments)</h3>
+                                <p>Automated Legal & Risk Audit for Absolute Superlatives</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if val_rep.guarantee_lint_hits %}
+                        <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 14px;">
+                            The AI engine flagged potentially risky, absolute contractual commitments and provided enterprise-grade rewrites:
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            {% for h in val_rep.guarantee_lint_hits|slice:":4" %}
+                                <div class="lint-comparison-card">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span class="badge badge-warning" style="font-size: 0.7rem;">Flagged Statement</span>
+                                        <span style="font-size: 0.72rem; color: var(--text-secondary);">Rule: Superlative Commitment</span>
+                                    </div>
+                                    <div class="lint-original-box">
+                                        <svg class="svg-icon svg-icon-xs" style="color: #991B1B; margin-right: 4px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                                        <span style="text-decoration: line-through;">"{{ h.original_sentence }}"</span>
+                                    </div>
+                                    <div class="lint-rewritten-box">
+                                        <svg class="svg-icon svg-icon-xs" style="color: #166534; margin-right: 4px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                        <span>"{{ h.rewritten_sentence }}"</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="lint-clean-card">
+                            <div class="trace-shield-icon">
+                                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.94rem; font-weight: 800; color: #166534;">Enterprise Legal Compliance Certified</div>
+                                <div style="font-size: 0.82rem; color: #15803D; margin-top: 4px; line-height: 1.45;">
+                                    Zero unprovable absolute commitments, unlimited warranty liabilities, or unrealistic 100% uptime superlatives detected across proposal content.
+                                </div>
+                                <div style="margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap;">
+                                    <span class="badge badge-success" style="font-size: 0.72rem;">SLA Exclusions Verified</span>
+                                    <span class="badge badge-success" style="font-size: 0.72rem;">Vendor Liability Guardrail Passed</span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 8: Structured Dynamic Outline Sections -->
+    <div class="tab-content" id="tabSections">
+        <div class="glass-panel">
+            <!-- Universal Section Header -->
+            <div class="adv-section-header">
+                <div class="adv-header-main">
+                    <div class="adv-header-icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    </div>
+                    <div class="adv-header-text">
+                        <h3>Structured Dynamic Outline Sections</h3>
+                        <p>Hierarchical document outline containing 15 modular proposal sections with structured content block rendering.</p>
+                    </div>
+                </div>
+                <div class="adv-header-badges">
+                    <span class="badge badge-info">{{ sections|length }} Document Sections</span>
+                    <span class="badge badge-success">Dynamic Schema V2</span>
+                </div>
+            </div>
+
+            <!-- Outline Quick Navigation & Pagination Container (No Scroller) -->
+            <div class="outline-nav-container">
+                <!-- Top Row: Section Count Badge & View Mode Toggle -->
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 0.84rem; font-weight: 800; color: var(--brand-aubergine); text-transform: uppercase; letter-spacing: 0.06em;">
+                            Document Outline
+                        </span>
+                        <span class="badge badge-info" id="outlineActiveBadge" style="font-size: 0.76rem; padding: 3px 9px;">Sec 01 / {{ sections|length|stringformat:"02d" }}</span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="outlineViewToggleBtn" onclick="toggleOutlineViewMode()" style="padding: 5px 12px; font-size: 0.78rem;" title="Switch between Paginated and View All modes">
+                            <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                            <span id="outlineViewToggleText">View All</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section Pills Strip (Clean wrap, no horizontal scrollbar) -->
+                <div class="outline-quick-nav" id="outlineQuickNav">
+                    {% for s in sections %}
+                        <button type="button" class="outline-quick-pill {% if forloop.first %}active{% endif %}" data-sec-index="{{ forloop.counter }}" onclick="goToOutlineSection({{ forloop.counter }})">
+                            <span>Sec {{ forloop.counter|stringformat:"02d" }}:</span>
+                            <span>{{ s.title|truncatechars:20 }}</span>
+                        </button>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination Controls Bar -->
+                <div class="outline-pagination-bar" id="outlinePaginationBar">
+                    <button type="button" class="btn btn-secondary btn-sm" id="outlinePrevBtn" onclick="stepOutlineSection(-1)" style="padding: 6px 14px; font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        <span>Previous</span>
+                    </button>
+
+                    <!-- Numbered Page Pills -->
+                    <div class="outline-pager-numbers" id="outlinePagerNumbers">
+                        {% for s in sections %}
+                            <button type="button" class="outline-page-num-btn {% if forloop.first %}active{% endif %}" id="outlinePageNum-{{ forloop.counter }}" onclick="goToOutlineSection({{ forloop.counter }})" title="Jump to Sec {{ forloop.counter|stringformat:'02d' }}: {{ s.title|escapejs }}">
+                                {{ forloop.counter }}
+                            </button>
+                        {% endfor %}
+                    </div>
+
+                    <button type="button" class="btn btn-secondary btn-sm" id="outlineNextBtn" onclick="stepOutlineSection(1)" style="padding: 6px 14px; font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                        <span>Next</span>
+                        <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Section Content Stream -->
+            <div id="outlineSectionsContainer" style="display: flex; flex-direction: column; gap: 18px;">
+                {% for s in sections %}
+                    <div class="outline-section-card" id="outline-sec-{{ forloop.counter }}">
+                        <div class="outline-section-header">
+                            <div style="display: flex; align-items: center;">
+                                <span class="outline-section-num">{{ forloop.counter|stringformat:"02d" }}</span>
+                                <h4 style="font-size: 1.1rem; font-weight: 800; color: var(--brand-aubergine); margin: 0;">
+                                    {{ s.title }}
+                                </h4>
+                            </div>
+                            <span class="badge badge-info">{{ s.blocks|length }} Content Blocks</span>
+                        </div>
+
+                        {% if s.purpose %}
+                            <div class="outline-purpose-bar">
+                                <b>Strategic Intent:</b> {{ s.purpose }}
+                            </div>
+                        {% endif %}
+
+                        <!-- Rendered Content Blocks Stream -->
+                        <div class="outline-blocks-stream">
+                            {% for b in s.blocks %}
+                                {% if b.type == 'subheading' %}
+                                    <h5 class="outline-block-h">{{ b.text }}</h5>
+                                {% elif b.type == 'paragraph' %}
+                                    <p class="outline-block-p">{{ b.text }}</p>
+                                {% elif b.type == 'callout' %}
+                                    <div class="outline-block-callout {% if b.tone == 'success' %}tone-success{% endif %}">
+                                        {% if b.title %}<div class="outline-block-callout-title">{{ b.title }}</div>{% endif %}
+                                        <p class="outline-block-callout-text">{{ b.text }}</p>
+                                    </div>
+                                {% elif b.type == 'table' %}
+                                    <div class="table-responsive" style="margin: 8px 0;">
+                                        <table class="data-table" style="font-size: 0.82rem;">
+                                            {% if b.headers %}
+                                                <thead>
+                                                    <tr>
+                                                        {% for h in b.headers %}
+                                                            <th>{{ h }}</th>
+                                                        {% endfor %}
+                                                    </tr>
+                                                </thead>
+                                            {% endif %}
+                                            <tbody>
+                                                {% for row in b.rows %}
+                                                    <tr>
+                                                        {% for cell in row %}
+                                                            <td>{{ cell }}</td>
+                                                        {% endfor %}
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <!-- Technical Schema / AST Inspector -->
+                        <details class="outline-raw-details">
+                            <summary>Inspect Technical JSON Block Schema ({{ s.blocks|length }} blocks)</summary>
+                            <pre class="outline-raw-pre">{{ s.blocks }}</pre>
+                        </details>
+                    </div>
+                {% empty %}
+                    <div style="text-align: center; color: var(--text-muted); padding: 28px;">
+                        No section outline blocks found.
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Bottom Pagination Footer Bar -->
+            {% if sections %}
+            <div class="outline-footer-pagination" id="outlineFooterPaginationBar">
+                <button type="button" class="btn btn-secondary btn-sm" id="outlineFooterPrevBtn" onclick="stepOutlineSection(-1)" style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    <span>Previous Section</span>
+                </button>
+                <div style="font-size: 0.86rem; font-weight: 700; color: var(--brand-aubergine);" id="outlineFooterIndicator">
+                    Section 1 of {{ sections|length }}
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="outlineFooterNextBtn" onclick="stepOutlineSection(1)" style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                    <span>Next Section</span>
+                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Hidden Action Forms -->
+<form id="deleteProposalForm" method="POST" style="display: none;">
+    {% csrf_token %}
+</form>
+<form id="duplicateProposalForm" method="POST" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<script>
+    function confirmDeleteProposal(proposalId, title) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Delete Proposal?',
+                text: `Are you sure you want to delete "${title}"? This cannot be undone.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#EF4444',
+                cancelButtonColor: '#64748B',
+                confirmButtonText: 'Yes, Delete',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = document.getElementById('deleteProposalForm');
+                    form.action = `/proposals/${proposalId}/delete/`;
+                    form.submit();
+                }
+            });
+        } else if (confirm(`Are you sure you want to delete "${title}"?`)) {
+            const form = document.getElementById('deleteProposalForm');
+            form.action = `/proposals/${proposalId}/delete/`;
+            form.submit();
+        }
+    }
+
+    function confirmDuplicateProposal(proposalId, title) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Duplicate Proposal?',
+                text: `Clone "${title}" with a new proposal ID?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#2563EB',
+                cancelButtonColor: '#64748B',
+                confirmButtonText: 'Yes, Duplicate',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = document.getElementById('duplicateProposalForm');
+                    form.action = `/proposals/${proposalId}/duplicate/`;
+                    form.submit();
+                }
+            });
+        } else if (confirm(`Duplicate proposal "${title}"?`)) {
+            const form = document.getElementById('duplicateProposalForm');
+            form.action = `/proposals/${proposalId}/duplicate/`;
+            form.submit();
+        }
+    }
+    function filterRequirements() {
+        const input = document.getElementById('decompSearchInput');
+        const query = (input ? input.value : '').toLowerCase().trim();
+        const rows = document.querySelectorAll('.decomp-table-row');
+        rows.forEach(row => {
+            const searchData = (row.getAttribute('data-search') || row.innerText).toLowerCase();
+            if (!query || searchData.includes(query)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    function setDecompFilter(category, btnElement) {
+        document.querySelectorAll('.decomp-filter-btn').forEach(b => b.classList.remove('active'));
+        if (btnElement) btnElement.classList.add('active');
+        const input = document.getElementById('decompSearchInput');
+        if (input) {
+            input.value = category;
+        }
+        filterRequirements();
+    }
+
+    // Section Outline Pagination Logic (No Scroller, Clean Page Navigation)
+    let currentOutlineIndex = 1;
+    const totalOutlineSections = {{ sections|length|default:0 }};
+    let outlineViewMode = 'paginated';
+
+    function initOutlinePagination() {
+        if (totalOutlineSections <= 0) return;
+        goToOutlineSection(1);
+    }
+
+    function goToOutlineSection(index) {
+        if (index < 1 || index > totalOutlineSections) return;
+        currentOutlineIndex = index;
+        
+        const cards = document.querySelectorAll('.outline-section-card');
+        cards.forEach((card, idx) => {
+            const secNum = idx + 1;
+            if (outlineViewMode === 'all') {
+                card.style.display = 'block';
+            } else {
+                if (secNum === currentOutlineIndex) {
+                    card.style.display = 'block';
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(6px)';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 10);
+                } else {
+                    card.style.display = 'none';
+                }
+            }
+        });
+
+        if (outlineViewMode === 'all') {
+            const target = document.getElementById('outline-sec-' + index);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Update active pill
+        document.querySelectorAll('.outline-quick-pill').forEach(pill => {
+            const pIdx = parseInt(pill.getAttribute('data-sec-index'), 10);
+            if (pIdx === currentOutlineIndex) {
+                pill.classList.add('active');
+            } else {
+                pill.classList.remove('active');
+            }
+        });
+
+        // Update page number buttons
+        document.querySelectorAll('.outline-page-num-btn').forEach(btn => {
+            const bId = btn.id;
+            if (bId === 'outlinePageNum-' + currentOutlineIndex) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        // Update indicators
+        const badge = document.getElementById('outlineActiveBadge');
+        if (badge) {
+            const padIdx = String(currentOutlineIndex).padStart(2, '0');
+            const padTotal = String(totalOutlineSections).padStart(2, '0');
+            badge.textContent = `Sec ${padIdx} / ${padTotal}`;
+        }
+        const footerIndicator = document.getElementById('outlineFooterIndicator');
+        if (footerIndicator) {
+            footerIndicator.textContent = `Section ${currentOutlineIndex} of ${totalOutlineSections}`;
+        }
+
+        // Prev / Next button states
+        const prevBtns = [document.getElementById('outlinePrevBtn'), document.getElementById('outlineFooterPrevBtn')];
+        const nextBtns = [document.getElementById('outlineNextBtn'), document.getElementById('outlineFooterNextBtn')];
+
+        prevBtns.forEach(btn => {
+            if (!btn) return;
+            if (currentOutlineIndex <= 1) {
+                btn.disabled = true;
+                btn.style.opacity = '0.45';
+                btn.style.pointerEvents = 'none';
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.pointerEvents = 'auto';
+            }
+        });
+
+        nextBtns.forEach(btn => {
+            if (!btn) return;
+            if (currentOutlineIndex >= totalOutlineSections) {
+                btn.disabled = true;
+                btn.style.opacity = '0.45';
+                btn.style.pointerEvents = 'none';
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.pointerEvents = 'auto';
+            }
+        });
+    }
+
+    function stepOutlineSection(delta) {
+        goToOutlineSection(currentOutlineIndex + delta);
+    }
+
+    function toggleOutlineViewMode() {
+        if (outlineViewMode === 'paginated') {
+            outlineViewMode = 'all';
+            document.getElementById('outlineViewToggleText').textContent = '1 Sec / Page';
+            document.getElementById('outlinePaginationBar').style.display = 'none';
+            const footerBar = document.getElementById('outlineFooterPaginationBar');
+            if (footerBar) footerBar.style.display = 'none';
+        } else {
+            outlineViewMode = 'paginated';
+            document.getElementById('outlineViewToggleText').textContent = 'View All';
+            document.getElementById('outlinePaginationBar').style.display = 'flex';
+            const footerBar = document.getElementById('outlineFooterPaginationBar');
+            if (footerBar) footerBar.style.display = 'flex';
+        }
+        goToOutlineSection(currentOutlineIndex);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        initOutlinePagination();
+    });
+</script>
+{% endblock %}

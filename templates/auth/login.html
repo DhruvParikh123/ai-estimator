@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign In - AI Proposal Generation Engine{% endblock %}
+
+{% block content %}
+<div style="min-height: 72vh; display: flex; align-items: center; justify-content: center; padding: 20px 0;">
+    <div class="glass-panel auth-card-panel">
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 24px;">
+            <div style="width: 54px; height: 54px; background: #DDE3E8; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: var(--neu-raised-sm); margin-bottom: 14px; color: var(--brand-aubergine); border: 1px solid rgba(255, 255, 255, 0.8);">
+                <svg class="svg-icon svg-icon-xl" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <h2 style="font-size: 24px; font-weight: 700; color: var(--brand-aubergine); margin-bottom: 6px;">Enterprise Sign In</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Access the Master Architect Proposal Studio
+            </p>
+        </div>
+
+        {% if messages %}
+            <div class="auth-messages-wrapper">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+                        <div class="alert-content">
+                            <span class="alert-icon">
+                                {% if 'error' in message.tags or 'danger' in message.tags %}
+                                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                {% elif 'success' in message.tags %}
+                                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                                {% else %}
+                                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                {% endif %}
+                            </span>
+                            <span class="alert-text">{{ message }}</span>
+                        </div>
+                        <button type="button" class="alert-close-btn" onclick="this.closest('.alert').remove();" aria-label="Dismiss">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}" id="loginForm">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <div class="form-group" style="margin-bottom: 18px;">
+                <label class="form-label">Username or Work Email</label>
+                <input type="text" name="username" class="form-control" value="{{ entered_username|default:'' }}" placeholder="Enter your username or email" required autofocus autocomplete="username">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <label class="form-label" style="margin-bottom: 0;">Password</label>
+                </div>
+                <input type="password" name="password" id="loginPassword" class="form-control" placeholder="••••••••••••" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block btn-lg" style="margin-bottom: 20px;">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                <span id="loginSubmitText">Sign In to Studio</span>
+            </button>
+        </form>
+
+        <!-- Footer Links -->
+        <div style="border-top: 1px solid var(--border-silver); padding-top: 20px; text-align: center; font-size: 0.88rem; color: var(--text-secondary);">
+            Don't have an enterprise account? 
+            <a href="{% url 'register' %}" style="font-weight: 700; color: var(--brand-aubergine); margin-left: 4px;">
+                Create Account →
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('loginForm');
+    const submitBtn = document.getElementById('loginSubmitBtn');
+    const submitText = document.getElementById('loginSubmitText');
+
+    if (form && submitBtn) {
+        form.addEventListener('submit', function() {
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.75';
+            submitBtn.style.pointerEvents = 'none';
+            if (submitText) submitText.textContent = 'Signing In...';
+        });
+    }
+});
+</script>
+{% endblock %}

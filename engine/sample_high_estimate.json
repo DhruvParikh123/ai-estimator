@@ -1,0 +1,928 @@
+{
+  "currency": "USD",
+  "currency_symbol": "$",
+  "selected_scenario": "High",
+  "decomposed_requirements": [
+    {
+      "requirement_id": "REQ-01",
+      "description": "Machine learning models must ingest real-time weather, port congestion indices, and AIS satellite vessel tracking to predict arrival times.",
+      "source_quote": "Predictive ETA & Dynamic Routing: Machine learning models ingesting real-time weather, port congestion indices, and AIS satellite vessel tracking",
+      "workstream": "Core Business Logic",
+      "classification": "functional",
+      "priority": "Must Have",
+      "complexity": "Medium",
+      "dependencies": [],
+      "deliverables": [
+        "Verified implementation of REQ-01"
+      ],
+      "tasks": [
+        "TSK-01"
+      ],
+      "confidence": "High",
+      "open_questions": [],
+      "status": "client_requirement",
+      "is_included": true
+    },
+    {
+      "requirement_id": "REQ-02",
+      "description": "The platform must predict arrival times with 95%+ precision.",
+      "source_quote": "predict arrival times with 95%+ precision.",
+      "workstream": "Core Business Logic",
+      "classification": "functional",
+      "priority": "Must Have",
+      "complexity": "Medium",
+      "dependencies": [],
+      "deliverables": [
+        "Verified implementation of REQ-02"
+      ],
+      "tasks": [
+        "TSK-02"
+      ],
+      "confidence": "High",
+      "open_questions": [],
+      "status": "client_requirement",
+      "is_included": true
+    },
+    {
+      "requirement_id": "REQ-03",
+      "description": "An ingestion pipeline must handle 50,000 telemetry messages per second from temperature, humidity, and shock sensors.",
+      "source_quote": "Ingestion pipeline handling 50,000 telemetry messages/second from temperature, humidity, and shock sensors",
+      "workstream": "Core Business Logic",
+      "classification": "functional",
+      "priority": "Must Have",
+      "complexity": "Medium",
+      "dependencies": [],
+      "deliverables": [
+        "Verified implementation of REQ-03"
+      ],
+      "tasks": [
+        "TSK-03"
+      ],
+      "confidence": "High",
+      "open_questions": [],
+      "status": "client_requirement",
+      "is_included": true
+    },
+    {
+      "requirement_id": "REQ-04",
+      "description": "The platform must provide automated alerting for pharmaceutical cargo breaches.",
+      "source_quote": "automated alerting for pharmaceutical cargo breaches.",
+      "workstream": "Core Business Logic",
+      "classification": "functional",
+      "priority": "Must Have",
+      "complexity": "Medium",
+      "dependencies": [],
+      "deliverables": [
+        "Verified implementation of REQ-04"
+      ],
+      "tasks": [
+        "TSK-04"
+      ],
+      "confidence": "High",
+      "open_questions": [],
+      "status": "client_requirement",
+      "is_included": true
+    },
+    {
+      "requirement_id": "REQ-05",
+      "description": "The system must provide AI-assisted document parsing and generation for Bills of Lading, HS Code classification, and multi-country customs filings.",
+      "source_quote": "AI-assisted document parsing and generation for Bills of Lading, HS Code classification, and multi-country customs filings.",
+      "workstream": "Core Business Logic",
+      "classification": "functional",
+      "priority": "Must Have",
+      "complexity": "Medium",
+      "dependencies": [],
+      "deliverables": [
+        "Verified implementation of REQ-05"
+      ],
+      "tasks": [
+        "TSK-05"
+      ],
+      "confidence": "High",
+      "open_questions": [],
+      "status": "client_requirement",
+      "is_included": true
+    },
+    {
+      "requirement_id": "REQ-06",
+      "description": "The platform must provide seamless connectivity with SAP S/4HANA Supply Chain and Oracle Transportation Management (OTM).",
+      "source_quote": "Seamless connectivity with SAP S/4HANA Supply Chain and Oracle Transportation Management (OTM).",
+      "workstream": "Core Business Logic",
+      "classification": "functional",
+      "priority": "Must Have",
+      "complexity": "Medium",
+      "dependencies": [],
+      "deliverables": [
+        "Verified implementation of REQ-06"
+      ],
+      "tasks": [
+        "TSK-06"
+      ],
+      "confidence": "High",
+      "open_questions": [],
+      "status": "client_requirement",
+      "is_included": true
+    },
+    {
+      "requirement_id": "REQ-07",
+      "description": "The architecture must implement a zero-trust model and hold ISO 27001 certification.",
+      "source_quote": "Zero-trust architecture, ISO 27001 certification,",
+      "workstream": "Core Business Logic",
+      "classification": "functional",
+      "priority": "Must Have",
+      "complexity": "Medium",
+      "dependencies": [],
+      "deliverables": [
+        "Verified implementation of REQ-07"
+      ],
+      "tasks": [
+        "TSK-07"
+      ],
+      "confidence": "High",
+      "open_questions": [],
+      "status": "client_requirement",
+      "is_included": true
+    },
+    {
+      "requirement_id": "REQ-08",
+      "description": "The system must support multi-region disaster recovery with a Recovery Point Objective (RPO) of less than 1 minute.",
+      "source_quote": "multi-region disaster recovery with RPO < 1 min,",
+      "workstream": "Core Business Logic",
+      "classification": "functional",
+      "priority": "Must Have",
+      "complexity": "Medium",
+      "dependencies": [],
+      "deliverables": [
+        "Verified implementation of REQ-08"
+      ],
+      "tasks": [
+        "TSK-08"
+      ],
+      "confidence": "High",
+      "open_questions": [],
+      "status": "client_requirement",
+      "is_included": true
+    },
+    {
+      "requirement_id": "REQ-09",
+      "description": "The system must support multi-region disaster recovery with a Recovery Time Objective (RTO) of less than 15 minutes.",
+      "source_quote": "RTO < 15 mins.",
+      "workstream": "Core Business Logic",
+      "classification": "functional",
+      "priority": "Must Have",
+      "complexity": "Medium",
+      "dependencies": [],
+      "deliverables": [
+        "Verified implementation of REQ-09"
+      ],
+      "tasks": [
+        "TSK-09"
+      ],
+      "confidence": "High",
+      "open_questions": [],
+      "status": "client_requirement",
+      "is_included": true
+    },
+    {
+      "requirement_id": "REQ-10",
+      "description": "Vendor proposals must outline an architecture blueprint, milestone roadmap, risk mitigation strategies, and SLA guarantees.",
+      "source_quote": "Vendor proposals must outline architecture blueprint, milestone roadmap, risk mitigation strategies, and SLA guarantees.",
+      "workstream": "Core Business Logic",
+      "classification": "functional",
+      "priority": "Must Have",
+      "complexity": "Medium",
+      "dependencies": [],
+      "deliverables": [
+        "Verified implementation of REQ-10"
+      ],
+      "tasks": [
+        "TSK-10"
+      ],
+      "confidence": "High",
+      "open_questions": [],
+      "status": "client_requirement",
+      "is_included": true
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "TSK-01",
+      "requirement_ids": [
+        "REQ-01",
+        "REQ-02"
+      ],
+      "workstream": "Architecture & Technical Design",
+      "task_name": "Solution Architecture Blueprint & Component Specifications",
+      "role": "Lead Solutions Architect",
+      "hours_low": 30.0,
+      "hours_likely": 45.0,
+      "hours_high": 65.0,
+      "hours_expected": 45.83,
+      "rate": 150.0,
+      "labour_cost": 6874.5,
+      "dependencies": [],
+      "estimate_basis": "Architecture topology, threat modeling, and data flow design",
+      "confidence": "High",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-02",
+      "requirement_ids": [
+        "REQ-01",
+        "REQ-02",
+        "REQ-03"
+      ],
+      "workstream": "UX/UI Design",
+      "task_name": "Interactive Wireframes, User Journey Flow & Design System",
+      "role": "UI/UX Designer",
+      "hours_low": 25.0,
+      "hours_likely": 40.0,
+      "hours_high": 60.0,
+      "hours_expected": 40.83,
+      "rate": 100.0,
+      "labour_cost": 4083.0,
+      "dependencies": [],
+      "estimate_basis": "Design prototypes, mobile responsive breakpoints, and accessibility review",
+      "confidence": "High",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-03",
+      "requirement_ids": [
+        "REQ-01",
+        "REQ-02"
+      ],
+      "workstream": "Frontend & Client Application",
+      "task_name": "Responsive Application Shell, PWA Service Worker & Offline Cache",
+      "role": "Senior Mobile / PWA Engineer",
+      "hours_low": 40.0,
+      "hours_likely": 60.0,
+      "hours_high": 85.0,
+      "hours_expected": 60.83,
+      "rate": 125.0,
+      "labour_cost": 7603.75,
+      "dependencies": [],
+      "estimate_basis": "Client shell, manifest configuration, Workbox offline caching, and responsive UI",
+      "confidence": "Medium",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-04",
+      "requirement_ids": [
+        "REQ-02",
+        "REQ-03"
+      ],
+      "workstream": "Frontend & Client Application",
+      "task_name": "User Workflows, State Management & Interactive Views",
+      "role": "Senior Full-Stack Engineer",
+      "hours_low": 50.0,
+      "hours_likely": 75.0,
+      "hours_high": 110.0,
+      "hours_expected": 76.67,
+      "rate": 125.0,
+      "labour_cost": 9583.75,
+      "dependencies": [],
+      "estimate_basis": "State persistence, reactive form validation, and real-time UI views",
+      "confidence": "Medium",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-05",
+      "requirement_ids": [
+        "REQ-01",
+        "REQ-02",
+        "REQ-03",
+        "REQ-04",
+        "REQ-05",
+        "REQ-06",
+        "REQ-07",
+        "REQ-08",
+        "REQ-09",
+        "REQ-10"
+      ],
+      "workstream": "Backend Engineering",
+      "task_name": "Core API Microservices, Business Logic & Orchestration Engine",
+      "role": "Senior Full-Stack Engineer",
+      "hours_low": 65.0,
+      "hours_likely": 95.0,
+      "hours_high": 140.0,
+      "hours_expected": 97.5,
+      "rate": 125.0,
+      "labour_cost": 12187.5,
+      "dependencies": [],
+      "estimate_basis": "REST/GraphQL endpoints, payload validation, business logic, and error handlers",
+      "confidence": "Medium",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-06",
+      "requirement_ids": [
+        "REQ-01",
+        "REQ-02"
+      ],
+      "workstream": "Database & Persistence",
+      "task_name": "Relational Database Schema, Migrations, Indexing & Audit Log",
+      "role": "Senior Full-Stack Engineer",
+      "hours_low": 25.0,
+      "hours_likely": 35.0,
+      "hours_high": 50.0,
+      "hours_expected": 35.83,
+      "rate": 125.0,
+      "labour_cost": 4478.75,
+      "dependencies": [],
+      "estimate_basis": "Data persistence schema, ACID transaction gates, and read-replica optimization",
+      "confidence": "High",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-07",
+      "requirement_ids": [
+        "REQ-01"
+      ],
+      "workstream": "Authentication & Security",
+      "task_name": "Zero-Trust IAM, OAuth2/OIDC & Tokenized Session Governance",
+      "role": "Security & Compliance Engineer",
+      "hours_low": 20.0,
+      "hours_likely": 30.0,
+      "hours_high": 45.0,
+      "hours_expected": 30.83,
+      "rate": 140.0,
+      "labour_cost": 4316.2,
+      "dependencies": [],
+      "estimate_basis": "Role-based access control, token expiration, and secure session management",
+      "confidence": "High",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-08",
+      "requirement_ids": [
+        "REQ-03",
+        "REQ-04"
+      ],
+      "workstream": "Third-Party Integrations",
+      "task_name": "External API Integrations (SMS/Email Gateways, Payment Webhooks)",
+      "role": "Senior Full-Stack Engineer",
+      "hours_low": 30.0,
+      "hours_likely": 45.0,
+      "hours_high": 70.0,
+      "hours_expected": 46.67,
+      "rate": 125.0,
+      "labour_cost": 5833.75,
+      "dependencies": [],
+      "estimate_basis": "Twilio/SendGrid dispatch, webhook verification, and fault-tolerant retry queues",
+      "confidence": "High",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-09",
+      "requirement_ids": [
+        "REQ-01",
+        "REQ-02"
+      ],
+      "workstream": "Cloud Infrastructure & DevOps",
+      "task_name": "Automated Terraform/IaC Cloud Provisioning & Multi-Stage CI/CD",
+      "role": "Cloud DevOps & Infrastructure Engineer",
+      "hours_low": 30.0,
+      "hours_likely": 45.0,
+      "hours_high": 65.0,
+      "hours_expected": 45.83,
+      "rate": 130.0,
+      "labour_cost": 5957.9,
+      "dependencies": [],
+      "estimate_basis": "Automated build/deploy pipelines, container staging environments, and monitoring alarms",
+      "confidence": "High",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-10",
+      "requirement_ids": [
+        "REQ-01",
+        "REQ-02",
+        "REQ-03",
+        "REQ-04",
+        "REQ-05",
+        "REQ-06",
+        "REQ-07",
+        "REQ-08",
+        "REQ-09",
+        "REQ-10"
+      ],
+      "workstream": "Testing & Quality Assurance",
+      "task_name": "Automated Test Suites (Unit, Integration, Contract & E2E Regressions)",
+      "role": "Lead QA / Automation Engineer",
+      "hours_low": 35.0,
+      "hours_likely": 55.0,
+      "hours_high": 80.0,
+      "hours_expected": 55.83,
+      "rate": 95.0,
+      "labour_cost": 5303.85,
+      "dependencies": [],
+      "estimate_basis": "PyTest/Jest automated regression suite, load testing, and edge-case validation",
+      "confidence": "Medium",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-11",
+      "requirement_ids": [
+        "REQ-01",
+        "REQ-02"
+      ],
+      "workstream": "Security & Privacy Validation",
+      "task_name": "Vulnerability Assessment, OWASP Top 10 Hardening & Privacy Audit",
+      "role": "Security & Compliance Engineer",
+      "hours_low": 18.0,
+      "hours_likely": 26.0,
+      "hours_high": 40.0,
+      "hours_expected": 27.0,
+      "rate": 140.0,
+      "labour_cost": 3780.0,
+      "dependencies": [],
+      "estimate_basis": "Static analysis (SAST), penetration review, and data retention compliance",
+      "confidence": "High",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-12",
+      "requirement_ids": [
+        "REQ-01"
+      ],
+      "workstream": "Deployment & Production Cutover",
+      "task_name": "Production Environment Hardening, DNS Cutover & Canary Verification",
+      "role": "Cloud DevOps & Infrastructure Engineer",
+      "hours_low": 15.0,
+      "hours_likely": 22.0,
+      "hours_high": 35.0,
+      "hours_expected": 23.0,
+      "rate": 130.0,
+      "labour_cost": 2990.0,
+      "dependencies": [],
+      "estimate_basis": "Production cutover, automated rollbacks, and SSL/TLS verification",
+      "confidence": "High",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-13",
+      "requirement_ids": [
+        "REQ-01",
+        "REQ-02",
+        "REQ-03",
+        "REQ-04",
+        "REQ-05",
+        "REQ-06",
+        "REQ-07",
+        "REQ-08",
+        "REQ-09",
+        "REQ-10"
+      ],
+      "workstream": "Project Management & Agile Governance",
+      "task_name": "Agile Sprint Governance, Backlog Management & Bi-Weekly Client Demos",
+      "role": "Technical Project Manager / Scrum Master",
+      "hours_low": 30.0,
+      "hours_likely": 45.0,
+      "hours_high": 65.0,
+      "hours_expected": 45.83,
+      "rate": 110.0,
+      "labour_cost": 5041.3,
+      "dependencies": [],
+      "estimate_basis": "Scrum cadences, sprint planning, client status reporting, and risk register management",
+      "confidence": "High",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    },
+    {
+      "task_id": "TSK-14",
+      "requirement_ids": [
+        "REQ-01"
+      ],
+      "workstream": "Warranty & Support Enablement",
+      "task_name": "System Runbooks, Admin Training & 30-Day Hypercare War Room",
+      "role": "Lead Solutions Architect",
+      "hours_low": 15.0,
+      "hours_likely": 22.0,
+      "hours_high": 35.0,
+      "hours_expected": 23.0,
+      "rate": 150.0,
+      "labour_cost": 3450.0,
+      "dependencies": [],
+      "estimate_basis": "Operational handover, administrator enablement workshop, and hypercare defect remediation",
+      "confidence": "High",
+      "provenance": "User-configured standard engineering rate",
+      "is_approved": true
+    }
+  ],
+  "scenarios": {
+    "Low": {
+      "scenario_name": "Low",
+      "total_hours": 428.0,
+      "elapsed_calendar_weeks": 6.4,
+      "labour_cost": 53295.0,
+      "contingency_percentage": 12.0,
+      "contingency_amount": 6395.4,
+      "one_time_costs": 0.0,
+      "total_project_cost": 59690.4,
+      "monthly_operating_cost": 182.3,
+      "first_year_tco": 61878.0
+    },
+    "Most Likely": {
+      "scenario_name": "Most Likely",
+      "total_hours": 640.0,
+      "elapsed_calendar_weeks": 9.0,
+      "labour_cost": 79525.0,
+      "contingency_percentage": 12.0,
+      "contingency_amount": 9543.0,
+      "one_time_costs": 0.0,
+      "total_project_cost": 89068.0,
+      "monthly_operating_cost": 182.3,
+      "first_year_tco": 91255.6
+    },
+    "High": {
+      "scenario_name": "High",
+      "total_hours": 945.0,
+      "elapsed_calendar_weeks": 12.7,
+      "labour_cost": 117525.0,
+      "contingency_percentage": 12.0,
+      "contingency_amount": 14103.0,
+      "one_time_costs": 0.0,
+      "total_project_cost": 131628.0,
+      "monthly_operating_cost": 182.3,
+      "first_year_tco": 133815.6
+    },
+    "Expected": {
+      "scenario_name": "Expected",
+      "total_hours": 655.48,
+      "elapsed_calendar_weeks": 9.1,
+      "labour_cost": 81484.25,
+      "contingency_percentage": 12.0,
+      "contingency_amount": 9778.11,
+      "one_time_costs": 0.0,
+      "total_project_cost": 91262.36,
+      "monthly_operating_cost": 182.3,
+      "first_year_tco": 93449.96
+    }
+  },
+  "operating_costs": [
+    {
+      "service_name": "AWS Serverless / Container Compute",
+      "category": "Hosting & Compute",
+      "usage_assumption": "AWS ECS / Fargate container instances or Lambda compute with API Gateway",
+      "unit_price": 35.0,
+      "monthly_quantity": 1.0,
+      "monthly_cost": 35.0,
+      "source": "AWS Pricing Calculator (US-East / EU-West baseline)",
+      "source_date": "October 2026",
+      "status": "UNVERIFIED ESTIMATE",
+      "notes": ""
+    },
+    {
+      "service_name": "Managed Relational Database (Aurora / Cloud SQL)",
+      "category": "Database Persistence",
+      "usage_assumption": "Multi-AZ managed PostgreSQL instance with automated daily snapshots",
+      "unit_price": 55.0,
+      "monthly_quantity": 1.0,
+      "monthly_cost": 55.0,
+      "source": "AWS Aurora / GCP Cloud SQL baseline pricing",
+      "source_date": "October 2026",
+      "status": "UNVERIFIED ESTIMATE",
+      "notes": ""
+    },
+    {
+      "service_name": "Twilio Programmable SMS / WhatsApp Gateway",
+      "category": "Telecom & Messaging",
+      "usage_assumption": "1,500 alert & escalation SMS notifications per month",
+      "unit_price": 0.0079,
+      "monthly_quantity": 1500.0,
+      "monthly_cost": 11.85,
+      "source": "Twilio Public Rate Card (US standard outbound SMS)",
+      "source_date": "October 2026",
+      "status": "UNVERIFIED ESTIMATE",
+      "notes": ""
+    },
+    {
+      "service_name": "Transactional Email (SendGrid / AWS SES)",
+      "category": "Email Delivery",
+      "usage_assumption": "Up to 40,000 automated transactional confirmation and journey emails",
+      "unit_price": 19.95,
+      "monthly_quantity": 1.0,
+      "monthly_cost": 19.95,
+      "source": "SendGrid Essentials Rate Card",
+      "source_date": "October 2026",
+      "status": "UNVERIFIED ESTIMATE",
+      "notes": ""
+    },
+    {
+      "service_name": "In-Memory Cache (Redis ElastiCache / Dragonfly)",
+      "category": "Caching & Session Store",
+      "usage_assumption": "Distributed cache cluster for real-time session state and rate limiting",
+      "unit_price": 22.0,
+      "monthly_quantity": 1.0,
+      "monthly_cost": 22.0,
+      "source": "AWS ElastiCache Redis baseline node",
+      "source_date": "October 2026",
+      "status": "UNVERIFIED ESTIMATE",
+      "notes": ""
+    },
+    {
+      "service_name": "Cloud Storage & CDN (Amazon S3 + CloudFront)",
+      "category": "Asset Storage & CDN",
+      "usage_assumption": "50 GB encrypted media/document storage and 200 GB egress CDN transfer",
+      "unit_price": 12.5,
+      "monthly_quantity": 1.0,
+      "monthly_cost": 12.5,
+      "source": "AWS S3 Standard and CloudFront pricing",
+      "source_date": "October 2026",
+      "status": "UNVERIFIED ESTIMATE",
+      "notes": ""
+    },
+    {
+      "service_name": "Application Performance Monitoring & Sentry Error Tracking",
+      "category": "Monitoring & Telemetry",
+      "usage_assumption": "OpenTelemetry logging, Datadog/Sentry error alerting war room",
+      "unit_price": 26.0,
+      "monthly_quantity": 1.0,
+      "monthly_cost": 26.0,
+      "source": "Sentry Team Plan & AWS CloudWatch Logs",
+      "source_date": "October 2026",
+      "status": "UNVERIFIED ESTIMATE",
+      "notes": ""
+    }
+  ],
+  "technical_feasibility": [
+    {
+      "feature_name": "Mobile Telemetry & Location Dispatch",
+      "classification": "Supported by verified evidence",
+      "evidence_or_limitation": "Native location background permissions supported via OS location managers.",
+      "practical_consequence": "Requires explicit user OS location authorization (Always Allow / While Using).",
+      "mitigation_strategy": "Implement guided permission onboarding and graceful fallback when location is disabled.",
+      "verification_status": "Verified"
+    }
+  ],
+  "milestones": [
+    {
+      "gate_id": "M1",
+      "milestone_name": "Architecture, Discovery & Technical Specifications Sign-off",
+      "percentage": 20.0,
+      "amount": 26325.6,
+      "deliverables": [
+        "System Architecture Design",
+        "Data Models & Schema Specifications",
+        "Sprint 0 Environment & CI/CD Pipeline Setup"
+      ],
+      "acceptance_trigger": "Formal client architectural approval and sign-off"
+    },
+    {
+      "gate_id": "M2",
+      "milestone_name": "Core Functional Modules & Alpha Build Delivery",
+      "percentage": 35.0,
+      "amount": 46069.8,
+      "deliverables": [
+        "Core Business Logic & API Layer",
+        "Primary Workflow Implementations",
+        "Database Persistence & Schema Migrations deployed to Staging"
+      ],
+      "acceptance_trigger": "Passing functional walkthrough and staging deployment verification"
+    },
+    {
+      "gate_id": "M3",
+      "milestone_name": "Integration, Beta Release & Comprehensive Security QA",
+      "percentage": 30.0,
+      "amount": 39488.4,
+      "deliverables": [
+        "End-to-End Third-Party Service Integrations",
+        "Automated Test Suites (Unit, Integration, API Contract)",
+        "Security, Vulnerability Scanning & Compliance Audit Report"
+      ],
+      "acceptance_trigger": "User Acceptance Testing (UAT) sign-off and passing security benchmarks"
+    },
+    {
+      "gate_id": "M4",
+      "milestone_name": "Production Cutover, Handover & Warranty Commencement",
+      "percentage": 15.0,
+      "amount": 19744.2,
+      "deliverables": [
+        "Production Deployment & DNS Cutover",
+        "Operational Runbooks & Administrator Training Session",
+        "Commercial Handover & 30-Day Hypercare Warranty Initiation"
+      ],
+      "acceptance_trigger": "Final production acceptance and warranty activation"
+    }
+  ],
+  "quality_report": {
+    "total_requirements": 10,
+    "mapped_requirements": 10,
+    "unmapped_requirements": [],
+    "unresolved_assumptions": [],
+    "unverified_cost_items": [
+      "AWS Serverless / Container Compute (AWS ECS / Fargate container instances or Lambda compute with API Gateway): Labeled 'UNVERIFIED ESTIMATE'",
+      "Managed Relational Database (Aurora / Cloud SQL) (Multi-AZ managed PostgreSQL instance with automated daily snapshots): Labeled 'UNVERIFIED ESTIMATE'",
+      "Twilio Programmable SMS / WhatsApp Gateway (1,500 alert & escalation SMS notifications per month): Labeled 'UNVERIFIED ESTIMATE'",
+      "Transactional Email (SendGrid / AWS SES) (Up to 40,000 automated transactional confirmation and journey emails): Labeled 'UNVERIFIED ESTIMATE'",
+      "In-Memory Cache (Redis ElastiCache / Dragonfly) (Distributed cache cluster for real-time session state and rate limiting): Labeled 'UNVERIFIED ESTIMATE'",
+      "Cloud Storage & CDN (Amazon S3 + CloudFront) (50 GB encrypted media/document storage and 200 GB egress CDN transfer): Labeled 'UNVERIFIED ESTIMATE'",
+      "Application Performance Monitoring & Sentry Error Tracking (OpenTelemetry logging, Datadog/Sentry error alerting war room): Labeled 'UNVERIFIED ESTIMATE'"
+    ],
+    "missing_inputs": [],
+    "duplicate_tasks": [],
+    "milestone_reconciliation_valid": false,
+    "feasibility_warnings": [],
+    "overall_confidence": "Low",
+    "confidence_justification": "Gaps identified: 0 unmapped requirements, 0 missing inputs, and 0 technical constraints requiring clarification."
+  },
+  "config": {
+    "estimation_version": "1.0",
+    "currency": "INR",
+    "currency_symbol": "\u20b9",
+    "tax_rate_percentage": 0.0,
+    "tax_included": false,
+    "contingency_percentage": 12.0,
+    "contingency_base": "labour_plus_onetime",
+    "working_hours_per_day": 7.5,
+    "working_days_per_week": 5.0,
+    "team_concurrency_factor": 2.2,
+    "estimate_validity_days": 30,
+    "qa_effort_percentage": 15.0,
+    "pm_effort_percentage": 10.0,
+    "annual_maintenance_percentage": 15.0,
+    "roles": {
+      "Lead Solutions Architect": {
+        "rate": 150.0,
+        "provenance": "User-configured standard engineering rate"
+      },
+      "Principal Architect": {
+        "rate": 160.0,
+        "provenance": "User-configured standard engineering rate"
+      },
+      "Senior Full-Stack Engineer": {
+        "rate": 125.0,
+        "provenance": "User-configured standard engineering rate"
+      },
+      "Full-Stack Engineer": {
+        "rate": 100.0,
+        "provenance": "User-configured standard engineering rate"
+      },
+      "Senior Mobile / PWA Engineer": {
+        "rate": 125.0,
+        "provenance": "User-configured standard engineering rate"
+      },
+      "Cloud DevOps & Infrastructure Engineer": {
+        "rate": 130.0,
+        "provenance": "User-configured standard engineering rate"
+      },
+      "Security & Compliance Engineer": {
+        "rate": 140.0,
+        "provenance": "User-configured standard engineering rate"
+      },
+      "Lead QA / Automation Engineer": {
+        "rate": 95.0,
+        "provenance": "User-configured standard engineering rate"
+      },
+      "UI/UX Designer": {
+        "rate": 100.0,
+        "provenance": "User-configured standard engineering rate"
+      },
+      "Technical Project Manager / Scrum Master": {
+        "rate": 110.0,
+        "provenance": "User-configured standard engineering rate"
+      },
+      "Default": {
+        "rate": 115.0,
+        "provenance": "Fallback industry baseline rate"
+      }
+    },
+    "complexity_multipliers": {
+      "Low": 0.8,
+      "Medium": 1.0,
+      "High": 1.35,
+      "Very High": 1.75
+    },
+    "standard_milestone_gates": [
+      {
+        "gate_id": "M1",
+        "name": "Architecture, Discovery & Technical Specifications Sign-off",
+        "percentage": 20.0,
+        "deliverables": [
+          "System Architecture Design",
+          "Data Models & Schema Specifications",
+          "Sprint 0 Environment & CI/CD Pipeline Setup"
+        ],
+        "acceptance_trigger": "Formal client architectural approval and sign-off"
+      },
+      {
+        "gate_id": "M2",
+        "name": "Core Functional Modules & Alpha Build Delivery",
+        "percentage": 35.0,
+        "deliverables": [
+          "Core Business Logic & API Layer",
+          "Primary Workflow Implementations",
+          "Database Persistence & Schema Migrations deployed to Staging"
+        ],
+        "acceptance_trigger": "Passing functional walkthrough and staging deployment verification"
+      },
+      {
+        "gate_id": "M3",
+        "name": "Integration, Beta Release & Comprehensive Security QA",
+        "percentage": 30.0,
+        "deliverables": [
+          "End-to-End Third-Party Service Integrations",
+          "Automated Test Suites (Unit, Integration, API Contract)",
+          "Security, Vulnerability Scanning & Compliance Audit Report"
+        ],
+        "acceptance_trigger": "User Acceptance Testing (UAT) sign-off and passing security benchmarks"
+      },
+      {
+        "gate_id": "M4",
+        "name": "Production Cutover, Handover & Warranty Commencement",
+        "percentage": 15.0,
+        "deliverables": [
+          "Production Deployment & DNS Cutover",
+          "Operational Runbooks & Administrator Training Session",
+          "Commercial Handover & 30-Day Hypercare Warranty Initiation"
+        ],
+        "acceptance_trigger": "Final production acceptance and warranty activation"
+      }
+    ],
+    "operating_cost_catalog": [
+      {
+        "service_name": "AWS Serverless / Container Compute",
+        "category": "Hosting & Compute",
+        "usage_assumption": "AWS ECS / Fargate container instances or Lambda compute with API Gateway",
+        "unit_price": 35.0,
+        "monthly_quantity": 1,
+        "source": "AWS Pricing Calculator (US-East / EU-West baseline)",
+        "source_date": "October 2026",
+        "status": "UNVERIFIED ESTIMATE"
+      },
+      {
+        "service_name": "Managed Relational Database (Aurora / Cloud SQL)",
+        "category": "Database Persistence",
+        "usage_assumption": "Multi-AZ managed PostgreSQL instance with automated daily snapshots",
+        "unit_price": 55.0,
+        "monthly_quantity": 1,
+        "source": "AWS Aurora / GCP Cloud SQL baseline pricing",
+        "source_date": "October 2026",
+        "status": "UNVERIFIED ESTIMATE"
+      },
+      {
+        "service_name": "Twilio Programmable SMS / WhatsApp Gateway",
+        "category": "Telecom & Messaging",
+        "usage_assumption": "1,500 alert & escalation SMS notifications per month",
+        "unit_price": 0.0079,
+        "monthly_quantity": 1500,
+        "source": "Twilio Public Rate Card (US standard outbound SMS)",
+        "source_date": "October 2026",
+        "status": "UNVERIFIED ESTIMATE"
+      },
+      {
+        "service_name": "Transactional Email (SendGrid / AWS SES)",
+        "category": "Email Delivery",
+        "usage_assumption": "Up to 40,000 automated transactional confirmation and journey emails",
+        "unit_price": 19.95,
+        "monthly_quantity": 1,
+        "source": "SendGrid Essentials Rate Card",
+        "source_date": "October 2026",
+        "status": "UNVERIFIED ESTIMATE"
+      },
+      {
+        "service_name": "In-Memory Cache (Redis ElastiCache / Dragonfly)",
+        "category": "Caching & Session Store",
+        "usage_assumption": "Distributed cache cluster for real-time session state and rate limiting",
+        "unit_price": 22.0,
+        "monthly_quantity": 1,
+        "source": "AWS ElastiCache Redis baseline node",
+        "source_date": "October 2026",
+        "status": "UNVERIFIED ESTIMATE"
+      },
+      {
+        "service_name": "Cloud Storage & CDN (Amazon S3 + CloudFront)",
+        "category": "Asset Storage & CDN",
+        "usage_assumption": "50 GB encrypted media/document storage and 200 GB egress CDN transfer",
+        "unit_price": 12.5,
+        "monthly_quantity": 1,
+        "source": "AWS S3 Standard and CloudFront pricing",
+        "source_date": "October 2026",
+        "status": "UNVERIFIED ESTIMATE"
+      },
+      {
+        "service_name": "Application Performance Monitoring & Sentry Error Tracking",
+        "category": "Monitoring & Telemetry",
+        "usage_assumption": "OpenTelemetry logging, Datadog/Sentry error alerting war room",
+        "unit_price": 26.0,
+        "monthly_quantity": 1,
+        "source": "Sentry Team Plan & AWS CloudWatch Logs",
+        "source_date": "October 2026",
+        "status": "UNVERIFIED ESTIMATE"
+      }
+    ]
+  }
+}

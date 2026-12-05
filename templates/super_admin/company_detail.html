@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}{{ company.name }} | Super Admin Portal{% endblock %}
+
+{% block content %}
+<div class="settings-page-container">
+
+    <!-- Header -->
+    <div class="history-header-card">
+        <div class="history-header-left">
+            <div class="studio-eyebrow" style="background: rgba(58, 15, 52, 0.08); border: 1px solid rgba(58, 15, 52, 0.15);">
+                <a href="{% url 'super_admin_companies' %}" style="text-decoration: none; color: inherit;">← Companies</a>
+                <span>/ Organization Management</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-top: 6px;">
+                <h1 class="history-title" style="margin: 0;">{{ company.name }}</h1>
+                <span class="badge {% if company.plan == 'Enterprise' %}badge-purple{% elif company.plan == 'Growth' %}badge-info{% else %}badge-secondary{% endif %}" style="font-size: 0.8rem; padding: 4px 10px;">
+                    {{ company.plan }}
+                </span>
+                {% if company.status == 'Active' %}
+                    <span class="badge badge-success" style="font-size: 0.8rem; padding: 4px 10px;">Active Tenant</span>
+                {% elif company.status == 'Suspended' %}
+                    <span class="badge badge-danger" style="font-size: 0.8rem; padding: 4px 10px;">Suspended</span>
+                {% else %}
+                    <span class="badge badge-info" style="font-size: 0.8rem; padding: 4px 10px;">{{ company.status }}</span>
+                {% endif %}
+            </div>
+            <p class="history-subtitle" style="margin-top: 8px;">
+                Registered {{ company.created_at|date:"F d, Y" }} · Contact: {{ company.contact_email|default:"None specified" }}
+            </p>
+        </div>
+        <div class="history-header-actions" style="display: flex; gap: 10px;">
+            <form method="POST" action="{% url 'super_admin_company_toggle_status' company.pk %}">
+                {% csrf_token %}
+                {% if company.status == 'Active' %}
+                    <button type="submit" class="btn btn-danger">
+                        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+                        <span>Suspend Organization</span>
+                    </button>
+                {% else %}
+                    <button type="submit" class="btn btn-success">
+                        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span>Reactivate Organization</span>
+                    </button>
+                {% endif %}
+            </form>
+            <button type="submit" form="companySettingsForm" class="btn btn-primary shadow-glow">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline></svg>
+                <span>Save Company Settings</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Company Stats Summary -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        <div class="dashboard-card" style="padding: 16px 20px;">
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Allocated Seats</div>
+            <div style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-top: 4px;">{{ members.count }} / {{ company.max_seats }}</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">Active user accounts</div>
+        </div>
+
+        <div class="dashboard-card" style="padding: 16px 20px;">
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">AI Inferences Recorded</div>
+            <div style="font-size: 1.8rem; font-weight: 800; color: var(--brand-aubergine); margin-top: 4px;">{{ total_inferences }}</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">Model execution calls</div>
+        </div>
+
+        <div class="dashboard-card" style="padding: 16px 20px;">
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Monthly AI Quota</div>
+            <div style="font-size: 1.8rem; font-weight: 800; color: var(--blue-600); margin-top: 4px;">{{ company.used_quota }} / {{ company.monthly_ai_quota }}</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">{{ company.quota_usage_percent }}% consumed</div>
+        </div>
+
+        <div class="dashboard-card" style="padding: 16px 20px;">
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">AI Success Rate</div>
+            <div style="font-size: 1.8rem; font-weight: 800; color: var(--teal-600); margin-top: 4px;">{{ success_rate }}%</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">Avg latency: {{ avg_latency }}s</div>
+        </div>
+    </div>
+
+    <!-- Configuration & Members Grid -->
+    <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; margin-bottom: 24px;">
+
+        <!-- 1. Company Configuration Form -->
+        <div class="dashboard-card edit-section-card">
+            <div class="pane-header-title" style="margin-bottom: 20px;">
+                <div class="pane-icon-badge purple">
+                    <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </div>
+                <div>
+                    <h3>Organization Settings</h3>
+                    <p>Subscription, seats, and monthly AI generation limits.</p>
+                </div>
+            </div>
+
+            <form id="companySettingsForm" method="POST" action="{% url 'super_admin_company_detail' company.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_company">
+
+                <div class="form-group">
+                    <label class="form-label">Company Name <span class="required">*</span></label>
+                    <input type="text" class="form-control" name="name" value="{{ company.name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Contact / Admin Email</label>
+                    <input type="email" class="form-control" name="contact_email" value="{{ company.contact_email }}">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Subscription Tier</label>
+                        <select class="form-control" name="plan">
+                            {% for p in plans %}
+                                <option value="{{ p }}" {% if company.plan == p %}selected{% endif %}>{{ p }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Status</label>
+                        <select class="form-control" name="status">
+                            {% for s in statuses %}
+                                <option value="{{ s }}" {% if company.status == s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Monthly AI Quota</label>
+                        <input type="number" class="form-control" name="monthly_ai_quota" value="{{ company.monthly_ai_quota }}" min="0">
+                        <span class="form-hint">Max AI runs per billing cycle.</span>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Maximum Seats</label>
+                        <input type="number" class="form-control" name="max_seats" value="{{ company.max_seats }}" min="1">
+                        <span class="form-hint">Team member limit.</span>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label class="form-label">Administrative Notes</label>
+                    <textarea class="form-control" name="notes" rows="3" placeholder="SLA agreements, billing notes...">{{ company.notes }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 10px; font-weight: 700;">
+                    Save Organization Settings
+                </button>
+            </form>
+        </div>
+
+        <!-- 2. Allocated Team Members -->
+        <div class="dashboard-card edit-section-card">
+            <div class="pane-header-title" style="margin-bottom: 20px;">
+                <div class="pane-icon-badge blue">
+                    <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+                <div>
+                    <h3>Assigned Team Members</h3>
+                    <p>Users belonging to {{ company.name }} and their assigned SaaS roles.</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Title</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in members %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div class="profile-avatar-circle" style="width: 28px; height: 28px; font-size: 11px;">
+                                        {% if m.avatar %}
+                                            <img src="{{ m.avatar.url }}" alt="{{ m.user.username }}" class="avatar-img">
+                                        {% else %}
+                                            {{ m.user.username|slice:":2"|upper }}
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--text-primary); font-size: 0.88rem;">{{ m.user.username }}</div>
+                                        <div style="font-size: 0.72rem; color: var(--text-muted);">{{ m.user.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if m.role == 'SUPER_ADMIN' %}
+                                    <span class="badge badge-purple" style="font-size: 0.72rem;">Super Admin</span>
+                                {% elif m.role == 'COMPANY_ADMIN' %}
+                                    <span class="badge badge-info" style="font-size: 0.72rem;">Company Admin</span>
+                                {% elif m.role == 'ESTIMATOR' %}
+                                    <span class="badge badge-success" style="font-size: 0.72rem;">Estimator</span>
+                                {% else %}
+                                    <span class="badge badge-secondary" style="font-size: 0.72rem;">Viewer</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size: 0.8rem; color: var(--text-secondary);">
+                                {{ m.title|default:"Solutions Architect" }}
+                            </td>
+                            <td style="font-size: 0.76rem; color: var(--text-muted); white-space: nowrap;">
+                                {{ m.user.date_joined|date:"M d, Y" }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 24px; color: var(--text-muted);">
+                                No members assigned to this organization yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Recent AI Telemetry for this Company -->
+    <div class="dashboard-card edit-section-card">
+        <div class="pane-header-title" style="margin-bottom: 20px;">
+            <div class="pane-icon-badge amber">
+                <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div>
+                <h3>AI Performance Log for {{ company.name }}</h3>
+                <p>Telemetry for model executions originating from this organization.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Operation</th>
+                        <th>Model</th>
+                        <th>Latency</th>
+                        <th>Total Tokens</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in ai_logs %}
+                    <tr>
+                        <td style="font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap;">
+                            {{ log.created_at|date:"M d, H:i:s" }}
+                        </td>
+                        <td style="font-weight: 600; font-size: 0.82rem;">
+                            {{ log.user.username|default:"System" }}
+                        </td>
+                        <td>
+                            <span class="badge badge-secondary" style="font-size: 0.72rem;">{{ log.operation }}</span>
+                        </td>
+                        <td style="font-weight: 600; font-size: 0.82rem; color: var(--brand-aubergine);">
+                            {{ log.model_name }}
+                        </td>
+                        <td>
+                            <span class="badge {% if log.latency_seconds < 2.0 %}badge-success{% elif log.latency_seconds <= 5.0 %}badge-info{% else %}badge-warning{% endif %}" style="font-size: 0.72rem;">
+                                {{ log.latency_seconds }}s
+                            </span>
+                        </td>
+                        <td style="font-size: 0.8rem; color: var(--text-secondary);">
+                            {{ log.total_tokens|intcomma }}
+                        </td>
+                        <td>
+                            {% if log.status == 'SUCCESS' %}
+                                <span class="badge badge-success" style="font-size: 0.72rem; padding: 2px 8px;">Success</span>
+                            {% else %}
+                                <span class="badge badge-danger" style="font-size: 0.72rem; padding: 2px 8px;" title="{{ log.error_message }}">Error</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 24px; color: var(--text-muted);">
+                            No AI performance records found for this company yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+

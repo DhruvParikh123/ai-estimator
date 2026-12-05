@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Dashboard | AI Proposal Engine SaaS{% endblock %}
+
+{% block content %}
+<!-- ==========================================================================
+     SaaS Executive Dashboard
+     ========================================================================== -->
+<div class="dashboard-page-container">
+
+    <!-- 1. Welcome Section -->
+    <div class="welcome-banner-card">
+        <div class="welcome-banner-left">
+            <div class="welcome-greeting-badge">
+                <span class="status-indicator-dot online"></span>
+                <span>Active Enterprise Session</span>
+            </div>
+            <h1 class="welcome-title">Welcome back, {{ user.username|default:"Senior Architect" }}! </h1>
+            <p class="welcome-subtitle">
+                Enterprise AI Proposal Studio • Deterministic PERT arithmetic, QA-verified compliance, and 6 publication-ready formatting templates.
+            </p>
+        </div>
+        <div class="welcome-banner-actions">
+            <a href="{% url 'generator' %}" class="btn btn-primary btn-lg shadow-glow">
+                <svg class="svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span>Create New Proposal</span>
+            </a>
+            <a href="{% url 'proposal_history' %}" class="btn btn-secondary btn-lg">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span>All Proposals ({{ total_proposals }})</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. Four Key Metric Cards -->
+    <div class="saas-metrics-grid">
+        <!-- Metric 1: Total Proposals -->
+        <a href="{% url 'proposal_history' %}" class="saas-metric-card">
+            <div class="metric-card-header">
+                <span class="metric-card-title">Total Proposals</span>
+                <div class="metric-icon-wrap blue"><svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
+            </div>
+            <div class="metric-card-number">{{ total_proposals }}</div>
+            <div class="metric-card-footer">
+                <span class="metric-trend positive"><span class="trend-bullet"></span>All Records</span>
+                <span class="metric-subtext">Active proposals library</span>
+            </div>
+        </a>
+
+        <!-- Metric 2: Draft Proposals -->
+        <a href="{% url 'proposal_history' %}?status=Draft" class="saas-metric-card">
+            <div class="metric-card-header">
+                <span class="metric-card-title">Draft Proposals</span>
+                <div class="metric-icon-wrap amber"><svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></div>
+            </div>
+            <div class="metric-card-number">{{ draft_proposals }}</div>
+            <div class="metric-card-footer">
+                <span class="badge badge-draft">Draft</span>
+                <span class="metric-subtext">Awaiting finalization</span>
+            </div>
+        </a>
+
+        <!-- Metric 3: Completed Proposals -->
+        <a href="{% url 'proposal_history' %}?status=Completed" class="saas-metric-card">
+            <div class="metric-card-header">
+                <span class="metric-card-title">Completed Proposals</span>
+                <div class="metric-icon-wrap green"><svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+            </div>
+            <div class="metric-card-number">{{ completed_proposals }}</div>
+            <div class="metric-card-footer">
+                <span class="badge badge-completed">Completed</span>
+                <span class="metric-subtext">PDF & Word compiled</span>
+            </div>
+        </a>
+
+        <!-- Metric 4: Approved / QA-Verified -->
+        <a href="{% url 'proposal_history' %}?status=Approved" class="saas-metric-card">
+            <div class="metric-card-header">
+                <span class="metric-card-title">Approved Proposals</span>
+                <div class="metric-icon-wrap purple"><svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
+            </div>
+            <div class="metric-card-number">{{ approved_proposals }}</div>
+            <div class="metric-card-footer">
+                <span class="badge badge-approved">Approved</span>
+                <span class="metric-subtext">Zero lint defects</span>
+            </div>
+        </a>
+    </div>
+
+    <!-- 3. Charts & Status Overview Grid -->
+    <div class="dashboard-analytics-row">
+        <!-- Monthly Generation Chart Card -->
+        <div class="dashboard-card chart-card">
+            <div class="card-header-flex">
+                <div>
+                    <h3 class="card-heading"><svg class="svg-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg> Monthly Proposal Generation</h3>
+                    <p class="card-caption">Volume of proposals generated across recent calendar months</p>
+                </div>
+                <span class="badge badge-secondary">Last 6 Months</span>
+            </div>
+
+            <!-- Modern SVG / CSS Bar Chart -->
+            <div class="bar-chart-container">
+                <div class="chart-bars-wrap">
+                    {% for m in monthly_data %}
+                        <div class="chart-bar-col">
+                            <div class="chart-bar-value">{{ m.count }}</div>
+                            <div class="chart-bar-track">
+                                <div class="chart-bar-fill" style="height: {% if total_proposals > 0 %}{% widthratio m.count total_proposals 100 %}{% else %}0{% endif %}%;"></div>
+                            </div>
+                            <div class="chart-bar-label">{{ m.month }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Proposal Status Overview Card -->
+        <div class="dashboard-card status-card">
+            <div class="card-header-flex">
+                <div>
+                    <h3 class="card-heading"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg> Proposal Status Overview</h3>
+                    <p class="card-caption">Current pipeline distribution & verification health</p>
+                </div>
+            </div>
+
+            <div class="status-summary-stats">
+                <div class="status-stat-pill">
+                    <span class="status-dot green"></span>
+                    <span class="status-name">Completed:</span>
+                    <span class="status-value">{{ completed_pct }}% ({{ completed_proposals }})</span>
+                </div>
+                <div class="status-stat-pill">
+                    <span class="status-dot amber"></span>
+                    <span class="status-name">Drafts:</span>
+                    <span class="status-value">{{ draft_pct }}% ({{ draft_proposals }})</span>
+                </div>
+                <div class="status-stat-pill">
+                    <span class="status-dot blue"></span>
+                    <span class="status-name">Approved:</span>
+                    <span class="status-value">{{ approved_proposals }}</span>
+                </div>
+            </div>
+
+            <!-- Segmented Progress Bar -->
+            <div class="segmented-progress-bar">
+                <div class="seg-fill green" style="width: {{ completed_pct }}%;" title="Completed: {{ completed_pct }}%"></div>
+                <div class="seg-fill amber" style="width: {{ draft_pct }}%;" title="Drafts: {{ draft_pct }}%"></div>
+                <div class="seg-fill blue" style="width: {{ review_pct }}%;" title="Review: {{ review_pct }}%"></div>
+            </div>
+
+            <!-- Pipeline Value Badge -->
+            <div class="pipeline-value-panel">
+                <div class="pipeline-label">Total Pipeline Estimated Value</div>
+                <div class="pipeline-number">${{ total_pipeline|floatformat:2|intcomma }}</div>
+                <div class="pipeline-hint">Calculated via deterministic three-point PERT estimations</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Quick Actions Section -->
+    <div class="dashboard-quick-actions-panel">
+        <div class="quick-actions-header">
+            <h3><svg class="svg-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> Quick Actions</h3>
+            <p>One-click shortcuts to streamline proposal workflows</p>
+        </div>
+
+        <div class="quick-actions-grid">
+            <a href="{% url 'generator' %}" class="quick-action-card">
+                <div class="quick-action-icon blue"><svg class="svg-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
+                <div class="quick-action-content">
+                    <h4>Create New Proposal</h4>
+                    <p>Launch 6-step wizard with PERT estimation & AI synthesis</p>
+                </div>
+                <span class="quick-action-arrow">→</span>
+            </a>
+
+            <a href="{% url 'proposal_templates' %}" class="quick-action-card">
+                <div class="quick-action-icon purple"><svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg></div>
+                <div class="quick-action-content">
+                    <h4>Proposal Templates</h4>
+                    <p>Explore 6 corporate publication-ready document presets</p>
+                </div>
+                <span class="quick-action-arrow">→</span>
+            </a>
+
+            <a href="{% url 'reports_analytics' %}" class="quick-action-card">
+                <div class="quick-action-icon green"><svg class="svg-icon" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></div>
+                <div class="quick-action-content">
+                    <h4>Reports & Analytics</h4>
+                    <p>Track proposal performance, deal sizes, and approval rates</p>
+                </div>
+                <span class="quick-action-arrow">→</span>
+            </a>
+
+            <a href="{% url 'generator' %}#uploadFilePanel" class="quick-action-card">
+                <div class="quick-action-icon amber"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
+                <div class="quick-action-content">
+                    <h4>Upload Client RFP</h4>
+                    <p>Directly parse PDF, DOCX, or TXT tender requirements</p>
+                </div>
+                <span class="quick-action-arrow">→</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 5. Recent Proposals Table Section -->
+    <div class="dashboard-card recent-proposals-card">
+        <div class="card-header-flex">
+            <div>
+                <h3 class="card-heading"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Recent Proposals</h3>
+                <p class="card-caption">Latest synthesized and draft proposals in your organization</p>
+            </div>
+            <a href="{% url 'proposal_history' %}" class="btn btn-secondary btn-sm">
+                View All Proposals ({{ total_proposals }}) →
+            </a>
+        </div>
+
+        {% if recent_proposals %}
+            <div class="table-responsive">
+                <table class="saas-table">
+                    <thead>
+                        <tr>
+                            <th>Proposal ID</th>
+                            <th>Proposal Name</th>
+                            <th>Client</th>
+                            <th>Created Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in recent_proposals %}
+                            <tr>
+                                <td>
+                                    <span class="code-id-badge">{{ p.proposal_id|default:"PROP-NEW" }}</span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'proposal_detail' p.id %}" class="table-item-title">
+                                        {{ p.title }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="table-client-name">{{ p.client_name }}</span>
+                                </td>
+                                <td>
+                                    <span class="table-date">{{ p.created_at|date:"M d, Y" }}</span>
+                                </td>
+                                <td>
+                                    <span class="table-amount">{{ p.currency_symbol }}{{ p.total_cost|floatformat:2|intcomma }}</span>
+                                </td>
+                                <td>
+                                    {% if p.status == 'Draft' %}
+                                        <span class="badge badge-draft">Draft</span>
+                                    {% elif p.status == 'Approved' %}
+                                        <span class="badge badge-approved">Approved</span>
+                                    {% elif p.qa_passed or p.status == 'Completed' %}
+                                        <span class="badge badge-completed">Completed</span>
+                                    {% elif p.status == 'In Progress' %}
+                                        <span class="badge badge-progress">In Progress</span>
+                                    {% elif p.status == 'Rejected' %}
+                                        <span class="badge badge-rejected">Rejected</span>
+                                    {% else %}
+                                        <span class="badge badge-pending">{{ p.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td style="text-align: right;">
+                                    <div class="table-actions-group">
+                                        <a href="{% url 'proposal_detail' p.id %}" class="btn-table-action" title="View Proposal">
+                                            <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg> View
+                                        </a>
+                                        <a href="{% url 'proposal_edit' p.id %}" class="btn-table-action" title="Edit Proposal">
+                                            <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg> Edit
+                                        </a>
+                                        <a href="{% url 'download_proposal_file' p.id 'pdf' %}" class="btn-table-action" title="Download PDF">
+                                            <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg> PDF
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state-card">
+                <div class="empty-state-icon"><svg class="svg-icon svg-icon-2xl" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
+                <h3>No Proposals Created Yet</h3>
+                <p>Begin synthesizing publication-ready proposals with three-point PERT estimation.</p>
+                <a href="{% url 'generator' %}" class="btn btn-primary" style="margin-top: 14px;">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Create Your First Proposal
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

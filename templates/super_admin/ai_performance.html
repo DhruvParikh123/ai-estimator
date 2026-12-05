@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}AI Performance Telemetry | Super Admin Portal{% endblock %}
+
+{% block content %}
+<div class="settings-page-container">
+
+    <!-- Header -->
+    <div class="history-header-card">
+        <div class="history-header-left">
+            <div class="studio-eyebrow" style="background: rgba(58, 15, 52, 0.08); border: 1px solid rgba(58, 15, 52, 0.15);">
+                <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <span style="color: var(--brand-aubergine); font-weight: 800;">Real-Time AI Telemetry & Observability</span>
+            </div>
+            <h1 class="history-title">AI Model Performance & Serving Telemetry</h1>
+            <p class="history-subtitle">
+                Super Admin performance telemetry tracking inference latency, model accuracy, failure rates, token throughput, and operational costs.
+            </p>
+        </div>
+        <div class="history-header-actions" style="display: flex; gap: 10px;">
+            <a href="{% url 'super_admin_dashboard' %}" class="btn btn-secondary">
+                <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                <span>Command Center</span>
+            </a>
+            <a href="{% url 'super_admin_ai_performance' %}" class="btn btn-primary shadow-glow">
+                <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                <span>Refresh Telemetry</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Telemetry KPI Metrics Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-bottom: 24px;">
+        <div class="dashboard-card" style="padding: 18px 20px;">
+            <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">Total Inferences Run</div>
+            <div style="font-size: 2rem; font-weight: 800; color: var(--brand-aubergine); line-height: 1.1;">{{ total_logs }}</div>
+            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">All tracked AI generation requests</div>
+        </div>
+
+        <div class="dashboard-card" style="padding: 18px 20px;">
+            <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">Mean Inference Latency</div>
+            <div style="font-size: 2rem; font-weight: 800; color: var(--blue-600); line-height: 1.1;">{{ avg_latency }}s</div>
+            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">Average response generation time</div>
+        </div>
+
+        <div class="dashboard-card" style="padding: 18px 20px;">
+            <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">AI Reliability & Uptime</div>
+            <div style="font-size: 2rem; font-weight: 800; color: var(--teal-600); line-height: 1.1;">{{ success_rate }}%</div>
+            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">Error rate: {{ error_rate }}%</div>
+        </div>
+
+        <div class="dashboard-card" style="padding: 18px 20px;">
+            <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">Tokens Ingested & Emitted</div>
+            <div style="font-size: 2rem; font-weight: 800; color: var(--amber-600); line-height: 1.1;">{{ total_tokens|intcomma }}</div>
+            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">Est. Compute: ${{ total_cost|floatformat:4 }}</div>
+        </div>
+
+        <div class="dashboard-card" style="padding: 18px 20px;">
+            <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">Speed Distribution</div>
+            <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+                <span class="badge badge-success" style="font-size: 0.72rem; padding: 3px 8px;">{{ fast_count }} Fast (&lt;2s)</span>
+                <span class="badge badge-info" style="font-size: 0.72rem; padding: 3px 8px;">{{ moderate_count }} Mid (2-5s)</span>
+                {% if slow_count %}
+                    <span class="badge badge-warning" style="font-size: 0.72rem; padding: 3px 8px;">{{ slow_count }} Slow (&gt;5s)</span>
+                {% endif %}
+            </div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 8px;">Inference latency profiling</div>
+        </div>
+    </div>
+
+    <!-- Models Comparison & Operations Breakdown Grid -->
+    <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; margin-bottom: 24px;">
+
+        <!-- Model Comparison Cards -->
+        <div class="dashboard-card edit-section-card">
+            <div class="pane-header-title" style="margin-bottom: 20px;">
+                <div class="pane-icon-badge purple">
+                    <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                </div>
+                <div>
+                    <h3>Model Serving Performance Benchmarks</h3>
+                    <p>Comparative metrics across active Google Gemini models.</p>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                {% for mb in models_breakdown %}
+                <div style="padding: 16px 20px; background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(255, 255, 255, 0.85); border-radius: var(--radius-md); box-shadow: inset 1px 1px 4px rgba(190, 197, 203, 0.35);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div>
+                            <span style="font-weight: 800; font-size: 0.96rem; color: var(--brand-aubergine);">{{ mb.model_name }}</span>
+                            {% if '2.0-flash' in mb.model_name %}
+                                <span class="badge badge-purple" style="font-size: 0.7rem; margin-left: 6px;">Primary Serving Model</span>
+                            {% endif %}
+                        </div>
+                        <span class="badge {% if mb.success_rate >= 95 %}badge-success{% else %}badge-warning{% endif %}" style="font-size: 0.76rem; padding: 3px 10px;">
+                            {{ mb.success_rate }}% Success
+                        </span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 0.8rem;">
+                        <div>
+                            <span style="color: var(--text-muted); display: block; font-size: 0.72rem;">Mean Latency</span>
+                            <strong style="color: var(--text-primary); font-size: 0.95rem;">{{ mb.avg_latency }}s</strong>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-muted); display: block; font-size: 0.72rem;">Runs</span>
+                            <strong style="color: var(--text-primary); font-size: 0.95rem;">{{ mb.total_calls }}</strong>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-muted); display: block; font-size: 0.72rem;">Tokens</span>
+                            <strong style="color: var(--text-primary); font-size: 0.95rem;">{{ mb.tokens|intcomma }}</strong>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-muted); display: block; font-size: 0.72rem;">Compute Cost</span>
+                            <strong style="color: var(--text-primary); font-size: 0.95rem;">${{ mb.cost|floatformat:4 }}</strong>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; padding: 24px; color: var(--text-muted);">No model benchmark records available.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Operations Matrix -->
+        <div class="dashboard-card edit-section-card">
+            <div class="pane-header-title" style="margin-bottom: 20px;">
+                <div class="pane-icon-badge blue">
+                    <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                </div>
+                <div>
+                    <h3>Operation Latency Matrix</h3>
+                    <p>Inference speed across distinct proposal pipeline stages.</p>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                {% for op in operations_breakdown %}
+                <div style="padding: 14px 16px; background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary);">
+                            {{ op.operation }}
+                        </div>
+                        <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">
+                            {{ op.total_calls }} execution{{ op.total_calls|pluralize }} recorded
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="badge {% if op.avg_latency < 2.5 %}badge-success{% elif op.avg_latency < 5.0 %}badge-info{% else %}badge-warning{% endif %}" style="font-size: 0.82rem; padding: 4px 10px;">
+                            {{ op.avg_latency }}s avg
+                        </span>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; padding: 20px; color: var(--text-muted);">No operation logs available.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-Time Audit Log Filter & Table -->
+    <div class="dashboard-card edit-section-card">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+            <div class="pane-header-title" style="margin-bottom: 0;">
+                <div class="pane-icon-badge green">
+                    <svg class="svg-icon svg-icon-md" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                </div>
+                <div>
+                    <h3>AI Serving Audit Trail</h3>
+                    <p>Live stream of granular model transactions across all enterprise tenants.</p>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <form method="GET" action="{% url 'super_admin_ai_performance' %}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <select name="model" class="form-control" style="width: 170px;" onchange="this.form.submit();">
+                    <option value="">All Models</option>
+                    {% for m in available_models %}
+                        <option value="{{ m }}" {% if model_filter == m %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="status" class="form-control" style="width: 130px;" onchange="this.form.submit();">
+                    <option value="">All Statuses</option>
+                    <option value="SUCCESS" {% if status_filter == 'SUCCESS' %}selected{% endif %}>Success</option>
+                    <option value="ERROR" {% if status_filter == 'ERROR' %}selected{% endif %}>Error</option>
+                </select>
+
+                <select name="company" class="form-control" style="width: 180px;" onchange="this.form.submit();">
+                    <option value="">All Companies</option>
+                    {% for comp in companies_list %}
+                        <option value="{{ comp.pk }}" {% if company_filter == comp.pk|stringformat:"s" %}selected{% endif %}>{{ comp.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="btn btn-secondary btn-sm" style="padding: 9px 12px;">Filter</button>
+                {% if model_filter or status_filter or company_filter or operation_filter %}
+                    <a href="{% url 'super_admin_ai_performance' %}" class="btn btn-secondary btn-sm" style="padding: 9px 12px;">Reset</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Tenant Company</th>
+                        <th>User</th>
+                        <th>Pipeline Stage</th>
+                        <th>Model Serving</th>
+                        <th>Latency</th>
+                        <th>Token Count</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_inferences %}
+                    <tr>
+                        <td style="font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap;">
+                            {{ log.created_at|date:"M d, H:i:s" }}
+                        </td>
+                        <td style="font-weight: 700; color: var(--text-primary);">
+                            {{ log.company.name|default:"Independent" }}
+                        </td>
+                        <td style="font-size: 0.82rem; color: var(--text-secondary);">
+                            {{ log.user.username|default:"System" }}
+                        </td>
+                        <td>
+                            <span class="badge badge-secondary" style="font-size: 0.72rem;">{{ log.operation }}</span>
+                        </td>
+                        <td style="font-weight: 600; font-size: 0.82rem; color: var(--brand-aubergine);">
+                            {{ log.model_name }}
+                        </td>
+                        <td>
+                            <span class="badge {% if log.latency_seconds < 2.0 %}badge-success{% elif log.latency_seconds <= 5.0 %}badge-info{% else %}badge-warning{% endif %}" style="font-size: 0.74rem;">
+                                {{ log.latency_seconds }}s
+                            </span>
+                        </td>
+                        <td style="font-size: 0.82rem; color: var(--text-secondary);">
+                            {{ log.total_tokens|intcomma }}
+                        </td>
+                        <td>
+                            {% if log.status == 'SUCCESS' %}
+                                <span class="badge badge-success" style="font-size: 0.72rem; padding: 2px 8px;">Success</span>
+                            {% else %}
+                                <span class="badge badge-danger" style="font-size: 0.72rem; padding: 2px 8px;">Failed</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size: 0.76rem; color: var(--text-muted);">
+                            {% if log.status == 'ERROR' %}
+                                <span style="color: var(--error); font-weight: 600;" title="{{ log.error_message }}">
+                                    {{ log.error_message|truncatechars:35 }}
+                                </span>
+                            {% else %}
+                                <span style="color: var(--text-muted);">Est. ${{ log.estimated_cost_usd|floatformat:4 }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 36px; color: var(--text-muted);">
+                            No AI performance records found for the selected filter parameters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+

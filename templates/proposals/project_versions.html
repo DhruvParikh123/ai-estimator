@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Version History: {{ project.name }} | AI Proposal Engine{% endblock %}
+
+{% block content %}
+<div class="project-versions-page">
+
+    <!-- Breadcrumb & Navigation -->
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+        <nav style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #64748B;">
+            <a href="{% url 'projects_list' %}" class="version-breadcrumb-link">
+                <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>Projects Directory</span>
+            </a>
+            <span>/</span>
+            <span style="color: #1E293B; font-weight: 600;">{{ project.name }}</span>
+        </nav>
+        <div style="font-size: 0.8rem; color: #64748B;">
+            Client: <b style="color: #1E293B;">{{ project.client_name }}</b>
+        </div>
+    </div>
+
+    <!-- Project Overview Hero Header -->
+    <div class="neu-hero-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+            <div>
+                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; color: #3A0F34; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem;">
+                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                    <span>Chronological Project Version History</span>
+                </div>
+                <h1 style="font-size: 1.65rem; font-weight: 800; color: #1E293B; margin: 0 0 0.35rem 0; line-height: 1.25;">{{ project.name }}</h1>
+                <p style="font-size: 0.88rem; color: #64748B; margin: 0 0 0.85rem 0;">
+                    {{ project.description|default:"Enterprise Client Requirement Document Baseline & Continuous Revision Control" }}
+                </p>
+                <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                    <span class="badge" style="background: #DEF7EC; color: #03543F; font-weight: 800; padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid #BCF0DA;">
+                        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #03543F; margin-right: 5px;"></span>
+                        Active: {{ latest_version.version_label|default:"V1" }}
+                    </span>
+                    <span class="badge" style="background: #EDE8EC; color: #3A0F34; font-weight: 700; padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid #D8D1D7;">
+                        {{ version_cards|length }} Document Version{{ version_cards|length|pluralize }} Stored
+                    </span>
+                    <span style="font-size: 0.825rem; color: #64748B;">
+                        Created: <b style="color: #334155;">{{ project.created_at|date:"M d, Y" }}</b>
+                    </span>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+                {% if has_multiple_versions %}
+                <a href="{% url 'version_comparison' project.id %}" class="btn btn-sm version-header-btn version-btn-compare">
+                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                    <span>Compare Versions</span>
+                </a>
+                {% endif %}
+                <button type="button" class="btn btn-sm version-header-btn version-btn-upload shadow-glow" onclick="openUploadVersionModal()">
+                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>Upload New Version</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chronological Version Timeline List -->
+    <div class="version-timeline-container" style="position: relative; padding-left: 24px; border-left: 2px dashed #94A3B8; margin-left: 18px; margin-bottom: 2.5rem;">
+        {% for card in version_cards %}
+        <div class="version-timeline-entry mb-4" style="position: relative;">
+            <!-- Timeline Pin Indicator -->
+            <div style="position: absolute; left: -33px; top: 22px; width: 18px; height: 18px; border-radius: 50%; background: {% if card.version.is_current %}#27845B{% else %}#3A0F34{% endif %}; border: 3px solid #DDE3E8; box-shadow: 0 0 0 3px {% if card.version.is_current %}#DEF7EC{% else %}#EDE8EC{% endif %}, 0 2px 6px rgba(0,0,0,0.15); z-index: 2;"></div>
+
+            <!-- Version Card Container -->
+            <div class="neu-timeline-card" style="border-left: 5px solid {% if card.version.is_current %}#27845B{% else %}#CBD5E1{% endif %};">
+                
+                <!-- Card Header -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; border-bottom: 1px dashed #CBD5E1; padding-bottom: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.45rem;">
+                            <span class="badge" style="font-size: 0.95rem; font-weight: 800; padding: 0.35rem 0.75rem; border-radius: 8px; background: {% if card.version.is_current %}#27845B{% else %}#EDE8EC{% endif %}; color: {% if card.version.is_current %}#fff{% else %}#3A0F34{% endif %}; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                {{ card.version.version_label }}
+                            </span>
+                            {% if card.version.is_current %}
+                                <span class="badge" style="background: #DEF7EC; color: #03543F; font-size: 0.78rem; font-weight: 800; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid #BCF0DA;">
+                                    CURRENT ACTIVE BASELINE
+                                </span>
+                            {% else %}
+                                <span class="badge" style="background: rgba(255,255,255,0.6); color: #64748B; font-size: 0.78rem; font-weight: 700; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.8);">
+                                    PREVIOUS VERSION
+                                </span>
+                            {% endif %}
+                        </div>
+                        <h3 style="font-size: 1.2rem; font-weight: 800; color: #1E293B; margin: 0 0 0.35rem 0;">
+                            {{ card.version.original_filename|default:"Requirement Specification Document" }}
+                        </h3>
+                        <div style="font-size: 0.825rem; color: #64748B; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                            <span>Uploaded: <b>{{ card.version.created_at|date:"M d, Y" }} at {{ card.version.created_at|time:"H:i" }}</b></span>
+                            {% if card.version.created_by %}
+                                <span>Uploaded by: <b>{{ card.version.created_by.username }}</b></span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Header Action Buttons -->
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        {% if not card.version.is_current %}
+                            <form method="POST" action="{% url 'set_active_version' card.version.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm version-card-btn version-btn-make-active" title="Set this version as the active baseline">
+                                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Make Active</span>
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        <a href="{% url 'download_version_file' card.version.id %}" class="btn btn-sm version-card-btn version-btn-download" title="Download original client document file">
+                            <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <span>Download Original</span>
+                        </a>
+
+                        {% if card.previous_version %}
+                            <a href="{% url 'version_comparison' project.id %}?source={{ card.previous_version.version_number }}&target={{ card.version.version_number }}" class="btn btn-sm version-card-btn version-btn-compare-vs shadow-glow" title="Compare with previous version">
+                                <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                                <span>Compare vs {{ card.previous_version.version_label }}</span>
+                            </a>
+                        {% endif %}
+
+                        {% if card.version.proposal %}
+                            <a href="{% url 'proposal_detail' card.version.proposal.id %}" class="btn btn-sm version-card-btn version-btn-proposal" title="Open synthesized Proposal">
+                                <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                                <span>Proposal</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Change Summary / Client Notes -->
+                <div class="neu-inset-well" style="margin-bottom: 1.15rem; padding: 12px 16px;">
+                    <div style="font-size: 0.72rem; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;">
+                        REVISION NOTES & DOCUMENT CONTEXT
+                    </div>
+                    <div style="font-size: 0.9rem; color: #1E293B; line-height: 1.5;">
+                        {{ card.version.change_summary|default:"Initial client requirement baseline or specification revision." }}
+                    </div>
+                </div>
+
+                <!-- Delta Metrics Badges (if compared to previous version) -->
+                {% if card.delta_info %}
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.15rem; background: rgba(255, 255, 255, 0.45); padding: 0.75rem 1rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.8);">
+                    <span style="font-size: 0.75rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.05em;">
+                        SCOPE DELTA VS {{ card.previous_version.version_label }}:
+                    </span>
+                    <span class="badge" style="background: #DEF7EC; color: #03543F; font-weight: 800; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid #BCF0DA;">
+                        +{{ card.delta_info.added|default:0 }} Added
+                    </span>
+                    <span class="badge" style="background: #E0E7FF; color: #3730A3; font-weight: 800; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid #C7D2FE;">
+                        ~{{ card.delta_info.modified|default:0 }} Modified
+                    </span>
+                    <span class="badge" style="background: #FDE8E8; color: #9B1C1C; font-weight: 800; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid #F8B4B4;">
+                        -{{ card.delta_info.removed|default:0 }} Removed
+                    </span>
+                    <span class="badge" style="background: #DDE3E8; box-shadow: inset 1px 1px 3px #bec5cb, inset -1px -1px 3px #fcffff; color: #475569; font-weight: 700; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.7);">
+                        ={{ card.delta_info.unchanged|default:0 }} Unchanged
+                    </span>
+                    <span class="badge" style="background: #EDE8EC; color: #3A0F34; font-weight: 800; padding: 0.3rem 0.65rem; border-radius: 6px; margin-left: auto;">
+                        Scope Shift: {{ card.delta_info.scope_change_pct|default:0 }}%
+                    </span>
+                </div>
+                {% endif %}
+
+                <!-- Extracted Requirements Summary Accordion -->
+                <div>
+                    <button type="button" class="btn btn-sm version-btn-accordion" onclick="toggleReqList('reqs_{{ card.version.id }}')">
+                        <svg class="svg-icon svg-icon-xs" id="icon_reqs_{{ card.version.id }}" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        <span>View Extracted Requirements ({{ card.requirements_count }} items)</span>
+                    </button>
+
+                    <div id="reqs_{{ card.version.id }}" style="display: none; margin-top: 1rem; border-top: 1px dashed #CBD5E1; padding-top: 1rem;">
+                        {% if card.requirements %}
+                            <div class="table-responsive" style="background: #DDE3E8; box-shadow: inset 2px 2px 5px #bec5cb, inset -2px -2px 5px #fcffff; border-radius: 10px; padding: 12px; border: 1px solid rgba(255,255,255,0.6);">
+                                <table class="saas-table align-middle" style="font-size: 0.85rem; width: 100%;">
+                                    <thead>
+                                        <tr style="background: #3A0F34; color: #fff;">
+                                            <th style="width: 100px; color: #fff; border-top-left-radius: 6px; padding: 8px 12px;">Req ID</th>
+                                            <th style="color: #fff; padding: 8px 12px;">Requirement Description</th>
+                                            <th style="width: 140px; color: #fff; padding: 8px 12px;">Category</th>
+                                            <th style="width: 100px; color: #fff; padding: 8px 12px;">Priority</th>
+                                            <th style="width: 110px; color: #fff; border-top-right-radius: 6px; padding: 8px 12px;">Complexity</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for req in card.requirements %}
+                                        <tr style="border-bottom: 1px solid rgba(203, 213, 225, 0.4); background: rgba(255, 255, 255, 0.3);">
+                                            <td style="font-weight: 800; color: #3A0F34; padding: 8px 12px;">{{ req.id }}</td>
+                                            <td style="padding: 8px 12px;">
+                                                <div style="font-weight: 700; color: #1E293B;">{{ req.title }}</div>
+                                                <div style="font-size: 0.8rem; color: #64748B;">{{ req.text|truncatechars:140 }}</div>
+                                            </td>
+                                            <td style="padding: 8px 12px;"><span class="badge" style="background: #EDE8EC; color: #3A0F34; font-weight: 700;">{{ req.category }}</span></td>
+                                            <td style="padding: 8px 12px;">
+                                                <span class="badge" style="{% if req.priority == 'High' %}background: #FDE8E8; color: #9B1C1C; border: 1px solid #F8B4B4;{% else %}background: #DEF7EC; color: #03543F; border: 1px solid #BCF0DA;{% endif %} font-weight: 700;">
+                                                    {{ req.priority }}
+                                                </span>
+                                            </td>
+                                            <td style="padding: 8px 12px;">
+                                                <span class="badge" style="{% if req.complexity == 'High' %}background: #EDE8EC; color: #3A0F34; border: 1px solid rgba(58, 15, 52, 0.25);{% else %}background: #DDE3E8; color: #475569; box-shadow: inset 1px 1px 3px #bec5cb;{% endif %} font-weight: 700;">
+                                                    {{ req.complexity }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if card.has_more_reqs %}
+                                <div style="font-size: 0.8rem; color: #64748B; text-align: center; padding: 0.5rem 0;">
+                                    Showing first 12 of {{ card.requirements_count }} requirements. Open comparison for full interactive view.
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div style="font-size: 0.85rem; color: #94A3B8; padding: 0.5rem 0;">
+                                No individual requirements decomposed for this document.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- Modal: Upload New Requirement Version -->
+<div class="modal-backdrop-custom" id="uploadVersionModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 1050; align-items: center; justify-content: center; padding: 1.5rem;">
+    <div class="modal-dialog-custom" style="background: #DDE3E8; box-shadow: 10px 10px 25px #bec5cb, -10px -10px 25px #fcffff; border: 1px solid rgba(255,255,255,0.7); width: 100%; max-width: 640px; border-radius: 16px; overflow: visible;">
+        
+        <div style="padding: 1.25rem 1.5rem; background: #3A0F34; color: #fff; display: flex; justify-content: space-between; align-items: center; border-radius: 16px 16px 0 0;">
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <div>
+                    <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">Upload Revised Requirement Document</h3>
+                    <div style="font-size: 0.78rem; color: #E9D5FF;">Assigns next version (V{{ version_cards|length|add:1 }}) to <b>{{ project.name }}</b></div>
+                </div>
+            </div>
+            <button type="button" onclick="closeUploadVersionModal()" style="border: none; background: transparent; color: #fff; cursor: pointer; padding: 4px;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+
+        <form id="uploadVersionForm" method="POST" action="{% url 'upload_project_version' project.id %}" enctype="multipart/form-data" style="padding: 1.5rem;">
+            {% csrf_token %}
+
+            <!-- File Upload Dropzone -->
+            <div class="form-group mb-3">
+                <label style="font-size: 0.85rem; font-weight: 800; color: #1E293B; display: block; margin-bottom: 0.4rem;">
+                    Updated Client Document (PDF, Word DOCX, or TXT)
+                </label>
+                <div class="dropzone-container" id="versionUploadDropzone" style="padding: 24px 16px;">
+                    <div class="dropzone-icon">
+                        <svg class="svg-icon svg-icon-xl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    </div>
+                    <div class="dropzone-title">Drag & drop updated client document here</div>
+                    <div class="dropzone-subtitle">Supported formats: PDF, Word (DOCX), Text (TXT), Markdown (MD) • Max 50MB</div>
+                    <input type="file" name="requirements_file" id="versionFileInput" accept=".pdf,.docx,.doc,.txt,.md" style="display: none;">
+                    <div class="dropzone-file-info" id="versionFileInfo">
+                        <span><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg> Document Ready: <span id="versionFileName" class="dropzone-file-name"></span></span>
+                        <span style="font-size: 0.8rem; text-decoration: underline; cursor: pointer; color: #D9535D;">Click to replace</span>
+                    </div>
+                </div>
+                <div style="font-size: 0.775rem; color: #64748B; margin-top: 0.35rem;">
+                    Original document will be archived permanently without overwriting previous versions.
+                </div>
+            </div>
+
+            <!-- Or Text Requirements Area -->
+            <div class="form-group mb-3">
+                <label style="font-size: 0.85rem; font-weight: 800; color: #1E293B; display: block; margin-bottom: 0.4rem;">
+                    Or Paste Revised Requirements Text
+                </label>
+                <textarea name="requirements_text" rows="4" class="form-control" placeholder="Paste updated client specifications, bullet points, or requirement clauses here..." style="background: #DDE3E8; box-shadow: inset 2px 2px 5px #bec5cb, inset -2px -2px 5px #fcffff; border: 1px solid rgba(255,255,255,0.6); border-radius: 8px; font-size: 0.85rem;"></textarea>
+            </div>
+
+            <!-- Change Summary -->
+            <div class="form-group mb-4">
+                <label style="font-size: 0.85rem; font-weight: 800; color: #1E293B; display: block; margin-bottom: 0.4rem;">
+                    Revision Description / Change Context
+                </label>
+                <input type="text" name="change_summary" class="form-control" placeholder="e.g. Added iOS mobile support, integrated biometric verification, updated SLA" style="background: #DDE3E8; box-shadow: inset 2px 2px 5px #bec5cb, inset -2px -2px 5px #fcffff; border: 1px solid rgba(255,255,255,0.6); padding: 0.6rem; border-radius: 8px; font-size: 0.85rem;">
+            </div>
+
+            <!-- Actions -->
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px dashed #CBD5E1; padding-top: 1.25rem;">
+                <button type="button" class="btn btn-sm version-header-btn version-btn-compare" style="color: #64748B !important;" onclick="closeUploadVersionModal()">Cancel</button>
+                <button type="submit" id="btnSubmitVersion" class="btn btn-sm version-header-btn version-btn-upload shadow-glow">
+                    <svg class="svg-icon svg-icon-xs" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                    <span>Analyze & Create Version {{ version_cards|length|add:1 }}</span>
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+function toggleReqList(elementId) {
+    const el = document.getElementById(elementId);
+    const icon = document.getElementById('icon_' + elementId);
+    if (el) {
+        if (el.style.display === 'none' || el.style.display === '') {
+            el.style.display = 'block';
+            if (icon) icon.style.transform = 'rotate(180deg)';
+        } else {
+            el.style.display = 'none';
+            if (icon) icon.style.transform = 'rotate(0deg)';
+        }
+    }
+}
+
+function openUploadVersionModal() {
+    const modal = document.getElementById('uploadVersionModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        if (typeof window.initDropzones === 'function') window.initDropzones();
+    }
+}
+
+function closeUploadVersionModal() {
+    const modal = document.getElementById('uploadVersionModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+// Close modal on Escape
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeUploadVersionModal();
+    }
+});
+
+// Loading state on form submit
+document.getElementById('uploadVersionForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('btnSubmitVersion');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Parsing & Comparing...';
+    }
+});
+</script>
+{% endblock %}
