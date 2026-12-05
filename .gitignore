@@ -19,7 +19,11 @@ __pycache__/
 
 # Django Media & Runtime
 media/
+staticfiles/
 *.log
+
+# Deployment
+.vercel/
 
 # Backups, Archives & Scratch
 *.zip
