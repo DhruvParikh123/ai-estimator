@@ -1,0 +1,2 @@
+[tool.vercel.scripts]
+build = "python -c \"import os, subprocess, sys; has_pg = any(os.getenv(k, '').startswith(('postgres://', 'postgresql://')) for k in ('POSTGRES_URL', 'DATABASE_URL', 'DATABASE_URL_UNPOOLED', 'PRISMA_DATABASE_URL')); sys.exit(subprocess.call([sys.executable, 'manage.py', 'migrate', '--noinput']) if has_pg else 0)\" && python manage.py collectstatic --noinput"

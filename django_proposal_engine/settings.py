@@ -80,15 +80,35 @@ TEMPLATES = [
 WSGI_APPLICATION = 'django_proposal_engine.wsgi.application'
 
 # Database
-DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+# Supports Prisma Postgres (POSTGRES_URL, DATABASE_URL, DATABASE_URL_POOLED) and Neon/Supabase
+def _pick_postgres_url() -> str:
+    is_migrate = any(arg in sys.argv for arg in ('migrate', 'makemigrations', 'showmigrations'))
+    candidate_keys = (
+        ('DATABASE_URL_UNPOOLED', 'POSTGRES_URL', 'DATABASE_URL', 'PRISMA_DATABASE_URL', 'DATABASE_URL_POOLED')
+        if is_migrate
+        else ('DATABASE_URL_POOLED', 'POSTGRES_URL', 'DATABASE_URL', 'DATABASE_URL_UNPOOLED', 'PRISMA_DATABASE_URL')
+    )
+    for key in candidate_keys:
+        val = os.getenv(key, '').strip()
+        if val.startswith(('postgres://', 'postgresql://')):
+            return val
+    fallback = os.getenv('DATABASE_URL', '').strip()
+    if fallback and not fallback.startswith('prisma+'):
+        return fallback
+    return ''
+
+
+DATABASE_URL = _pick_postgres_url()
 if DATABASE_URL:
     DATABASES = {
         'default': dj_database_url.parse(
             DATABASE_URL,
-            conn_max_age=600,
+            conn_max_age=0 if os.getenv('VERCEL') else 600,
             ssl_require=DATABASE_URL.startswith(('postgres://', 'postgresql://')),
         )
     }
+    if os.getenv('VERCEL'):
+        DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 else:
     DATABASES = {
         'default': {
