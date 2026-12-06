@@ -160,9 +160,20 @@ class ModelManager:
         self.api_key = api_key.strip()
         genai.configure(api_key=self.api_key)
         self.preferred_model = preferred_model
-        self.available_models = self._discover_models()
+        self._lock = threading.Lock()
         self.serving_log: Dict[str, str] = {}
         self._cached_active_model: Optional[str] = None
+
+        explicit = (
+            self.preferred_model
+            and "Auto" not in self.preferred_model
+            and self.preferred_model.split(" ")[0].strip().replace("models/", "")
+        )
+        if explicit:
+            self.available_models = [explicit]
+            self._cached_active_model = explicit
+        else:
+            self.available_models = self._discover_models()
 
     def _discover_models(self) -> List[str]:
         try:
@@ -179,52 +190,54 @@ class ModelManager:
 
     def select_active_model(self) -> str:
         """Verifies candidate models and caches the first operational model to avoid redundant network pings."""
-        if getattr(self, "_cached_active_model", None):
+        with self._lock:
+            if getattr(self, "_cached_active_model", None):
+                return self._cached_active_model
+
+            candidates = []
+            if self.preferred_model and "Auto" not in self.preferred_model:
+                cleaned = self.preferred_model.split(" ")[0].strip().replace("models/", "")
+                candidates.append(cleaned)
+
+            # Standard priority candidates (real models prioritized)
+            candidates.extend([
+                "gemini-2.0-flash",
+                "gemini-1.5-flash",
+                "gemini-1.5-pro",
+                "gemini-3.5-flash-lite",
+                "gemini-3.8-flash",
+                "gemini-2.5-flash"
+            ])
+
+            # Filter against discovered list
+            valid_candidates = [c for c in candidates if c in self.available_models]
+            if not valid_candidates:
+                if self.available_models:
+                    valid_candidates = self.available_models
+                else:
+                    raise ValueError(
+                        f"No available Gemini models supporting generateContent found for this API key. "
+                        f"Discovered: {self.available_models}"
+                    )
+
+            # Test candidate models for quota and operational readiness (once only)
+            for cand in valid_candidates:
+                try:
+                    m = genai.GenerativeModel(cand)
+                    # Quick verification probe
+                    m.generate_content("ping", generation_config=genai.GenerationConfig(max_output_tokens=5))
+                    self._cached_active_model = cand
+                    return cand
+                except Exception:
+                    continue
+
+            # If probe failed, return first candidate rather than hard failing
+            self._cached_active_model = valid_candidates[0]
             return self._cached_active_model
 
-        candidates = []
-        if self.preferred_model and "Auto" not in self.preferred_model:
-            cleaned = self.preferred_model.split(" ")[0].strip().replace("models/", "")
-            candidates.append(cleaned)
-
-        # Standard priority candidates (real models prioritized)
-        candidates.extend([
-            "gemini-2.0-flash",
-            "gemini-1.5-flash",
-            "gemini-1.5-pro",
-            "gemini-3.5-flash-lite",
-            "gemini-3.8-flash",
-            "gemini-2.5-flash"
-        ])
-
-        # Filter against discovered list
-        valid_candidates = [c for c in candidates if c in self.available_models]
-        if not valid_candidates:
-            if self.available_models:
-                valid_candidates = self.available_models
-            else:
-                raise ValueError(
-                    f"No available Gemini models supporting generateContent found for this API key. "
-                    f"Discovered: {self.available_models}"
-                )
-
-        # Test candidate models for quota and operational readiness (once only)
-        for cand in valid_candidates:
-            try:
-                m = genai.GenerativeModel(cand)
-                # Quick verification probe
-                m.generate_content("ping", generation_config=genai.GenerationConfig(max_output_tokens=5))
-                self._cached_active_model = cand
-                return cand
-            except Exception:
-                continue
-
-        # If probe failed, return first candidate rather than hard failing
-        self._cached_active_model = valid_candidates[0]
-        return self._cached_active_model
-
     def log_call(self, step_name: str, model_name: str):
-        self.serving_log[step_name] = model_name
+        with self._lock:
+            self.serving_log[step_name] = model_name
         print(f"[Model Serving] {step_name} served by: {model_name}")
 
 def map_reduce_summarize(document_text: str, model_manager: ModelManager, warnings_list: List[str]) -> str:
@@ -2105,21 +2118,28 @@ def run_proposal_pipeline(
         proposal_style=proposal_style
     )
 
-    # 7. Pass C: Per-Section Block Generation
-    sections: List[SectionData] = []
-    for sec_spec in outline:
+    # 7. Pass C: Per-Section Block Generation (bounded concurrency to avoid serverless timeouts)
+    from concurrent.futures import ThreadPoolExecutor
+
+    model_manager.select_active_model()
+    total_outline = len(outline)
+
+    def _generate_section_task(idx_spec: Tuple[int, Dict[str, Any]]) -> SectionData:
+        idx, sec_spec = idx_spec
         check_cancellation()
-        sec_data = pass_c_section_generation(
+        return pass_c_section_generation(
             section_spec=sec_spec,
             document_text=distilled_text,
             requirements=requirements,
             model_manager=model_manager,
-            previous_sections_summary=f"Generated {len(sections)} sections so far.",
+            previous_sections_summary=f"Section {idx + 1} of {total_outline} in proposal outline.",
             commercial_profile=commercial_profile,
             proposal_style=proposal_style
         )
-        sections.append(sec_data)
-        safe_sleep(1.0)
+
+    max_workers = min(4, max(1, total_outline))
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        sections: List[SectionData] = list(executor.map(_generate_section_task, enumerate(outline)))
 
     # 8. Build Traceability Matrix (Pass A -> Sections)
     traceability = build_traceability_matrix(

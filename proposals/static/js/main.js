@@ -2,6 +2,19 @@
  * AI Proposal Generation Engine - Client Interactive Controller
  */
 
+async function parseJsonResponse(response) {
+    const rawText = await response.text();
+    try {
+        return JSON.parse(rawText);
+    } catch (err) {
+        if (response.status === 504) {
+            throw new Error('Server timed out while generating the proposal (HTTP 504). Try a shorter requirements document or a faster Gemini model.');
+        }
+        const preview = rawText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
+        throw new Error(`Server returned non-JSON response (HTTP ${response.status}): ${preview || 'Empty response'}`);
+    }
+}
+
 // ==========================================
 // SweetAlert2 Enterprise Helper Suite
 // ==========================================
@@ -294,7 +307,7 @@ function initGeneratorForm() {
 
             clearInterval(stepInterval);
 
-            const result = await response.json();
+            const result = await parseJsonResponse(response);
 
             if (result.success) {
                 // Complete all steps
@@ -350,7 +363,7 @@ function initScenarioSwitcher() {
                     body: formData
                 });
 
-                const data = await response.json();
+                const data = await parseJsonResponse(response);
                 if (data.success) {
                     AppAlert.toast('Commercial scenario updated successfully!', 'success');
                     // Reload page to reflect fresh calculations and documents
@@ -460,7 +473,7 @@ function initFormatSelector() {
                     body: formData
                 });
 
-                const data = await response.json();
+                const data = await parseJsonResponse(response);
                 if (data.success) {
                     if (statusNotice) {
                         statusNotice.textContent = `Successfully reformatted with ${data.format_name}!`;
@@ -620,7 +633,7 @@ function initApiKeyTester() {
 
         try {
             const res = await fetch(`/api/validate-key/?api_key=${encodeURIComponent(key)}`);
-            const data = await res.json();
+            const data = await parseJsonResponse(res);
 
             if (resultBadge) {
                 resultBadge.style.display = 'inline-block';
@@ -1364,7 +1377,7 @@ window.handleSaveDraft = async function () {
             }
         });
 
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
         if (data.success) {
             AppAlert.success('Draft Saved', `Proposal "${projectName}" has been saved as a draft. You can continue editing anytime from your Proposal Library.`);
         } else {
